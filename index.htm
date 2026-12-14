@@ -135,13 +135,15 @@ body {
               radial-gradient(ellipse at 10% 80%, rgba(99,102,241,.2) 0%, transparent 50%);
   pointer-events: none;
 }
-.page-title { font: 800 28px/1.1 var(--f-display); font-stretch: 85%; letter-spacing: -.02em; margin: 0 0 4px; color: #fff; }
-.page-sub { color: rgba(255,255,255,.7); font-size: 14px; margin: 0; }
+.page-title { font: 800 28px/1.1 var(--f-display); font-stretch: 85%; letter-spacing: -.02em; margin: 0 0 4px; color: var(--ink); }
+.page-sub { color: var(--muted); font-size: 14px; margin: 0; }
+.hero-wrap .page-title { color: #fff; }
+.hero-wrap .page-sub { color: rgba(255,255,255,.75); }
 .hero-band { position: relative; z-index: 1; }
 
 /* Stats Row */
-.stats-wrap { padding: 0 32px; transform: translateY(-20px); }
-.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.stats-wrap { padding: 20px 32px 0; }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
 .stat-card {
   background: var(--card); border: 1px solid var(--rule); border-radius: var(--r);
   padding: 18px 20px; display: flex; flex-direction: column; gap: 4px;
@@ -301,26 +303,26 @@ body {
 #viewer[hidden] { display: none !important; }
 #vbar {
   display: flex; align-items: center; gap: 10px; padding: 0 16px;
-  background: var(--sb-bg); flex-shrink: 0; height: 52px;
-  border-bottom: 1px solid rgba(255,255,255,.07);
+  background: #1e293b; flex-shrink: 0; height: 52px;
+  border-bottom: 1px solid rgba(255,255,255,.08);
 }
 #vback {
   display: flex; align-items: center; gap: 6px; padding: 7px 14px;
-  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12);
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
   color: #fff; font: 700 12px/1 var(--f-body); border-radius: 7px; cursor: pointer;
   transition: background .12s; white-space: nowrap;
 }
-#vback:hover { background: rgba(255,255,255,.18); }
+#vback:hover { background: rgba(255,255,255,.2); }
 .vbar-title-wrap { flex: 1; min-width: 0; }
 #vtitle { font: 700 14px/1.2 var(--f-display); font-stretch: 85%; color: #fff; display: block;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#vexam  { font: 500 11px/1 var(--f-mono); color: var(--sb-txt-muted); margin-top: 2px; display: block; }
+#vexam  { font: 500 11px/1 var(--f-mono); color: #94a3b8; margin-top: 2px; display: block; }
 #vnewtab {
-  font: 600 11px/1 var(--f-mono); background: none; border: 1px solid rgba(255,255,255,.18);
-  color: var(--sb-txt-muted); padding: 6px 11px; border-radius: 6px; cursor: pointer;
+  font: 600 11px/1 var(--f-mono); background: none; border: 1px solid rgba(255,255,255,.2);
+  color: #94a3b8; padding: 6px 11px; border-radius: 6px; cursor: pointer;
   transition: all .12s; white-space: nowrap;
 }
-#vnewtab:hover { color: #fff; border-color: rgba(255,255,255,.4); }
+#vnewtab:hover { color: #fff; border-color: rgba(255,255,255,.5); }
 #vframe { flex: 1; border: 0; width: 100%; }
 
 /* ═══════════════════════════════════════════
@@ -359,6 +361,37 @@ body {
 
 /* Hr divider */
 .section-divider { border: 0; border-top: 1px solid var(--rule); margin: 36px 0 28px; }
+
+/* ═══════════════════════════════════════════
+   TICKER BERJALAN
+═══════════════════════════════════════════ */
+.ticker-wrap {
+  background: #1e293b; overflow: hidden; padding: 9px 0;
+  display: flex; align-items: center; gap: 0;
+  border-bottom: 2px solid #f59e0b;
+}
+.ticker-label {
+  flex-shrink: 0; background: #f59e0b; color: #1e293b;
+  font: 700 10px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase;
+  padding: 4px 12px; white-space: nowrap; margin-right: 16px;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
+}
+.ticker-track { flex: 1; overflow: hidden; }
+.ticker-inner {
+  display: flex; gap: 0; white-space: nowrap;
+  animation: ticker-scroll 55s linear infinite;
+}
+.ticker-inner:hover { animation-play-state: paused; }
+.ticker-item {
+  font: 500 12px/1 var(--f-mono); color: #94a3b8;
+  padding: 0 32px; letter-spacing: .02em; white-space: nowrap;
+}
+.ticker-item::before { content: "✦ "; color: #f59e0b; font-size: 10px; }
+@keyframes ticker-scroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+[data-theme="dark"] .ticker-wrap { background: #0d1520; border-color: #f59e0b; }
 
 /* ═══════════════════════════════════════════
    HERO BAND + FUN ELEMENTS
@@ -439,6 +472,14 @@ body {
           <h1 class="page-title" id="hero-greeting"></h1>
           <p class="page-sub">MTI UGM Kelas PLN · Angkatan 2026 · Semester 1</p>
         </div>
+      </div>
+    </div>
+
+    <!-- Ticker demotivasi -->
+    <div class="ticker-wrap">
+      <span class="ticker-label">Info Penting</span>
+      <div class="ticker-track">
+        <div class="ticker-inner" id="ticker-inner"></div>
       </div>
     </div>
 
@@ -601,6 +642,32 @@ const GREETINGS = [
   "Skripsi S1 aja susah, ini S2. Tapi oke, gas. 💀",
 ];
 const MASCOTS = ["🍜","📚","🧠","☕","⚡","🚀","🎯","💡"];
+
+const TICKERS = [
+  "tenang aja, ini cuma dunia",
+  "kelas PLN beda kok, nilainya lebih mudah... katanya",
+  "IP 3.0 juga tetap S2 loh",
+  "yang penting lulus, ngerti-nya opsional",
+  "dosen juga manusia, pasti ada rasa kasihan",
+  "kuliah sambil kerja itu pilihan. pilihan yang dipertanyakan",
+  "open book bukan berarti mudah — tanya yang udah ujian",
+  "kalau nilai jelek, salahin sinyal Teams-nya",
+  "semua orang bingung kok, kamu nggak sendiri",
+  "toh nanti juga dilulusin... semoga",
+  "minimal hadir, maksimal hidup",
+  "S2 PLN: masuk susah, lulus... semoga lebih mudah",
+  "belajar itu investasi jangka panjang. yang penting besok lulus dulu",
+  "dosen udah tau kita kerja, pasti ada toleransi. mungkin",
+  "ujian sebentar lagi, tapi kamu udah buka ini — itu udah langkah pertama",
+];
+
+function initTicker() {
+  const inner = document.getElementById("ticker-inner");
+  if (!inner) return;
+  // duplicate list for seamless loop
+  const all = [...TICKERS, ...TICKERS];
+  inner.innerHTML = all.map(t => `<span class="ticker-item">${t}</span>`).join("");
+}
 
 function initHero() {
   const idx = Math.floor(Math.random() * GREETINGS.length);
@@ -931,6 +998,7 @@ document.addEventListener("DOMContentLoaded", function() {
 /* ================================================================
    INIT
 ================================================================ */
+initTicker();
 initHero();
 renderSidebar();
 renderAlertBar();
