@@ -262,16 +262,18 @@ body {
 .uts-open:hover { color: var(--ink); border-color: var(--muted); }
 
 /* ═══════════════════════════════════════════
-   IFRAME VIEWER
+   IFRAME VIEWER — stays inside content area, sidebar remains visible
 ═══════════════════════════════════════════ */
 #viewer {
-  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+  position: fixed; top: 0; bottom: 0; left: var(--sb-w); right: 0;
+  z-index: 100; display: flex; flex-direction: column;
   background: var(--paper);
 }
 #viewer[hidden] { display: none !important; }
 #vbar {
-  display: flex; align-items: center; gap: 10px; padding: 10px 16px;
-  background: var(--sb-bg); flex-shrink: 0;
+  display: flex; align-items: center; gap: 10px; padding: 0 16px;
+  background: var(--sb-bg); flex-shrink: 0; height: 52px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
 }
 #vback {
   display: flex; align-items: center; gap: 6px; padding: 7px 14px;
@@ -281,7 +283,8 @@ body {
 }
 #vback:hover { background: rgba(255,255,255,.18); }
 .vbar-title-wrap { flex: 1; min-width: 0; }
-#vtitle { font: 700 14px/1.2 var(--f-display); font-stretch: 85%; color: #fff; display: block; }
+#vtitle { font: 700 14px/1.2 var(--f-display); font-stretch: 85%; color: #fff; display: block;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #vexam  { font: 500 11px/1 var(--f-mono); color: var(--sb-txt-muted); margin-top: 2px; display: block; }
 #vnewtab {
   font: 600 11px/1 var(--f-mono); background: none; border: 1px solid rgba(255,255,255,.18);
@@ -310,6 +313,7 @@ body {
   #mob-fab { display: flex; }
   #main { padding: 16px 16px 72px; }
   .stats-row { grid-template-columns: 1fr 1fr; }
+  #viewer { left: 0; }
 }
 @media (max-width: 520px) {
   .stats-row { grid-template-columns: 1fr; }
@@ -638,9 +642,14 @@ function renderUAS() {
   UAS_COURSES.forEach(c => {
     const cd = cdiff(c.exam.ts);
     const cdInfo = cdText(c.exam.ts);
-    const extraBtns = c.extras.map(ex =>
-      `<button class="btn-secondary" onclick="window.open('${e(ex.file)}','_blank')" title="${e(ex.label)}">📄 ${e(ex.label)}</button>`
-    ).join("");
+    const extraBtns = c.extras.map(ex => {
+      const isPdf = ex.file.toLowerCase().endsWith(".pdf");
+      const action = isPdf
+        ? `openViewer('${e(ex.file)}','${e(ex.label)}','')`
+        : `window.open('${e(ex.file)}','_blank')`;
+      const icon = isPdf ? "📄" : "⬇";
+      return `<button class="btn-secondary" onclick="${action}" title="${e(ex.label)}">${icon} ${e(ex.label)}</button>`;
+    }).join("");
 
     h += `<div class="cc">
       <div class="cc-stripe" style="background:${c.color}"></div>
@@ -698,13 +707,16 @@ function openViewer(file, title, examMeta) {
   document.getElementById("vexam").textContent = examMeta || "";
   document.getElementById("vframe").src = file;
   document.getElementById("viewer").hidden = false;
-  document.body.style.overflow = "hidden";
+  // mark active sidebar link
+  document.querySelectorAll(".sb-link").forEach(l => l.classList.remove("active"));
 }
 function closeViewer() {
   document.getElementById("viewer").hidden = true;
   document.getElementById("vframe").src = "";
-  document.body.style.overflow = "";
   _vFile = "";
+  // restore dashboard active state
+  const dash = document.querySelector(".sb-link");
+  if (dash) dash.classList.add("active");
 }
 function openNewTab() { if (_vFile) window.open(_vFile, "_blank"); }
 window.addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(); });
