@@ -515,8 +515,8 @@ const UAS_COURSES = [
     },
     file: "Metode Penyelesaian Masalah.html",
     extras: [
-      { label: "Pembahasan Quiz 1", file: "Pembahasan_Quiz_1_Pemodelan_UGM.docx" },
-      { label: "Pembahasan Quiz 2", file: "Pembahasan_Quiz_2_Pemodelan_UGM.docx" },
+      { label: "Pembahasan Quiz 1", file: "Pembahasan_Quiz_1_Pemodelan_UGM.pdf" },
+      { label: "Pembahasan Quiz 2", file: "Pembahasan_Quiz_2_Pemodelan_UGM.pdf" },
       { label: "Buku Latihan UAS", file: "Buku-Latihan-UAS-v5.pdf" }
     ]
   },
@@ -606,7 +606,12 @@ function initHero() {
 function cdiff(ts) {
   const ms = ts - Date.now();
   if (ms <= 0) return null;
-  const d = Math.floor(ms / 86400000);
+  // Calendar days (not raw 24h), so "besok" = hari kalender berikutnya
+  const now = new Date();
+  const exam = new Date(ts);
+  const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const examMidnight  = new Date(exam.getFullYear(), exam.getMonth(), exam.getDate());
+  const d = Math.round((examMidnight - todayMidnight) / 86400000);
   const h = Math.floor((ms % 86400000) / 3600000);
   const m = Math.floor((ms % 3600000) / 60000);
   return { d, h, m, ms };

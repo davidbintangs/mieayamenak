@@ -16,6 +16,10 @@
 # Kecuali README dan panduan penting
 !README*.md
 
+# PDF kecil yang jadi bagian app (buku latihan, pembahasan quiz)
+!Pembahasan_Quiz_*.pdf
+!Buku-Latihan-UAS-v5.pdf
+
 # OS files
 .DS_Store
 Thumbs.db
