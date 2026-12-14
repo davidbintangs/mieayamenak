@@ -997,14 +997,21 @@ document.addEventListener("DOMContentLoaded", function() {
 /* ================================================================
    INIT
 ================================================================ */
-initTicker();
-initHero();
-renderSidebar();
-renderAlertBar();
-renderStats();
-renderTimeline();
-renderUAS();
-renderUTS();
+function init() {
+  initTicker();
+  initHero();
+  renderSidebar();
+  renderAlertBar();
+  renderStats();
+  renderTimeline();
+  renderUAS();
+  renderUTS();
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
 </script>
 </body>
 </html>
