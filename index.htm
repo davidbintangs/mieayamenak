@@ -8,613 +8,789 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
+/* ═══════════════════════════════════════════
+   DESIGN TOKENS
+═══════════════════════════════════════════ */
 :root {
-  color-scheme: light;
-  --paper: #f4f6f3; --grid: rgba(31,95,191,.06); --card: #fff; --ink: #18212b;
-  --muted: #586470; --rule: #d7dcd5; --accent: #1f5fbf; --accent-ink: #fff;
-  --accent-soft: #e5edfa; --ok: #1d7448; --ok-soft: #e1f2e8;
-  --bad: #b3261e; --bad-soft: #fbe8e6; --warn: #8a5a00; --warn-soft: #fdf1d8;
-  --f-display: "Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;
-  --f-body: "Source Sans 3","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  /* Sidebar (always dark) */
+  --sb-bg: #1a2332; --sb-hover: #243044; --sb-active: #2d3f58;
+  --sb-txt: #c8d6e8; --sb-txt-muted: #6b82a0; --sb-accent: #38bdf8;
+  --sb-w: 260px;
+
+  /* Light mode content */
+  --paper: #f0f4f8; --card: #ffffff; --ink: #1a2332; --muted: #5a6b7a;
+  --rule: #dde3ea; --accent: #0f6fec; --accent-soft: #e0edff;
+  --ok: #0f7a40; --ok-soft: #dcf5e8; --bad: #c0392b; --bad-soft: #fde8e6;
+  --warn: #92600a; --warn-soft: #fef3c7;
+  --f-display: "Archivo","Arial Narrow",Arial,sans-serif;
+  --f-body: "Source Sans 3","Segoe UI",Arial,sans-serif;
   --f-mono: "JetBrains Mono","SFMono-Regular",Consolas,monospace;
-  --r: 10px; --side-w: 248px;
+  --r: 10px;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --paper:#11151a; --grid:rgba(122,167,255,.05); --card:#192028; --ink:#e5e9ee;
-  --muted:#9aa5b0; --rule:#2b333d; --accent:#7aa7ff; --accent-ink:#0d1420;
-  --accent-soft:#1b2a45; --ok:#63c793; --ok-soft:#143020; --bad:#ff8a80;
-  --bad-soft:#3a1b19; --warn:#f0bf5a; --warn-soft:#33280f; color-scheme:dark;
-}}
-:root[data-theme="dark"] {
-  --paper:#11151a; --grid:rgba(122,167,255,.05); --card:#192028; --ink:#e5e9ee;
-  --muted:#9aa5b0; --rule:#2b333d; --accent:#7aa7ff; --accent-ink:#0d1420;
-  --accent-soft:#1b2a45; --ok:#63c793; --ok-soft:#143020; --bad:#ff8a80;
-  --bad-soft:#3a1b19; --warn:#f0bf5a; --warn-soft:#33280f; color-scheme:dark;
+[data-theme="dark"] {
+  --paper: #0d1520; --card: #172030; --ink: #e2eaf3; --muted: #8a9bb0;
+  --rule: #243044; --accent: #38bdf8; --accent-soft: #0f2d4a;
+  --ok: #34d073; --ok-soft: #0a2d1a; --bad: #f87171; --bad-soft: #3b1414;
+  --warn: #fbbf24; --warn-soft: #3b2a08;
+  color-scheme: dark;
 }
-*{ box-sizing:border-box }
+* { box-sizing: border-box; }
 body {
-  margin:0; font: 16px/1.55 var(--f-body); color: var(--ink); background: var(--paper);
-  background-image: linear-gradient(var(--grid) 1px,transparent 1px),
-                    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size: 22px 22px;
+  margin: 0; display: flex; min-height: 100vh;
+  font: 15px/1.6 var(--f-body); color: var(--ink); background: var(--paper);
 }
 
-/* ── Sidebar ── */
-#side {
-  position:fixed; top:0; left:0; bottom:0; width:var(--side-w);
-  background:var(--card); border-right:1px solid var(--rule);
-  display:flex; flex-direction:column; overflow-y:auto; z-index:10;
-  transition:transform .25s;
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+#sidebar {
+  width: var(--sb-w); min-height: 100vh; background: var(--sb-bg);
+  display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0;
+  z-index: 50; overflow-y: auto; transition: transform .25s;
 }
-.brand {
-  padding:20px 20px 16px; border-bottom:1px solid var(--rule); flex:0 0 auto;
+.sb-logo {
+  padding: 20px 20px 18px; display: flex; align-items: center; gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
 }
-.brand-name {
-  font: 800 16px/1.1 var(--f-display); font-stretch:85%; letter-spacing:-.01em;
+.sb-logo-mark {
+  width: 38px; height: 38px; background: linear-gradient(135deg, #38bdf8, #3b82f6);
+  border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font: 800 16px/1 var(--f-display); color: #fff; flex-shrink: 0; font-stretch: 85%;
+  letter-spacing: -.01em;
 }
-.brand-sub {
-  font: 500 12px/1.4 var(--f-mono); color:var(--muted); margin-top:4px; display:block;
+.sb-logo-text strong { display: block; font: 700 14px/1.2 var(--f-display); color: #fff; font-stretch: 85%; }
+.sb-logo-text small { font: 500 11px/1.4 var(--f-mono); color: var(--sb-txt-muted); letter-spacing: .03em; }
+.sb-nav { flex: 1; padding: 12px 0 8px; }
+.sb-section-label {
+  font: 600 10px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase;
+  color: var(--sb-txt-muted); padding: 10px 20px 5px; display: block;
 }
-.sidenav { padding:12px 0; flex:1; }
-.nav-section { margin-bottom:8px; }
-.nav-sep-label {
-  font: 600 10px/1 var(--f-mono); letter-spacing:.08em; text-transform:uppercase;
-  color:var(--muted); padding:10px 20px 4px; display:block;
+.sb-link {
+  display: flex; align-items: center; gap: 10px; padding: 9px 20px;
+  color: var(--sb-txt); font-size: 13.5px; font-weight: 500; text-decoration: none;
+  border: 0; background: none; width: 100%; cursor: pointer; border-radius: 0;
+  transition: background .12s; position: relative;
 }
-.nav-item {
-  display:flex; align-items:center; gap:8px; position:relative;
-  padding:8px 20px 8px 20px; font-size:14px; font-weight:500; color:var(--ink);
-  border:0; background:none; width:100%; text-align:left; cursor:pointer;
-  transition:background .12s; text-decoration:none;
+.sb-link:hover { background: var(--sb-hover); color: #fff; }
+.sb-link.active { background: var(--sb-active); color: #fff; }
+.sb-link.active::before {
+  content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 3px;
+  background: var(--sb-accent); border-radius: 0 2px 2px 0;
 }
-.nav-item:hover { background:var(--paper); }
-.nav-item.active { background:var(--accent-soft); color:var(--accent); font-weight:600; }
-.nav-item.active::before {
-  content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
-  background:var(--accent); border-radius:0 2px 2px 0;
+.sb-link.locked { opacity: .4; cursor: not-allowed; }
+.sb-icon { width: 16px; height: 16px; opacity: .75; flex-shrink: 0; }
+.sb-badge {
+  margin-left: auto; font: 700 9px/1 var(--f-mono); letter-spacing: .05em;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 999px;
 }
-.nav-item.locked { opacity:.45; cursor:not-allowed; }
-.nbadge {
-  margin-left:auto; font: 700 9px/1 var(--f-mono); letter-spacing:.05em;
-  text-transform:uppercase; padding:2px 6px; border-radius:999px; flex:0 0 auto;
+.sbb-done  { background: rgba(52,208,115,.2); color: #34d073; }
+.sbb-aktif { background: rgba(251,191,36,.2); color: #fbbf24; }
+.sbb-lock  { background: rgba(107,130,160,.2); color: #6b82a0; }
+.sb-footer {
+  padding: 12px 20px 20px; border-top: 1px solid rgba(255,255,255,.07);
 }
-.nb-done  { background:var(--ok-soft);   color:var(--ok); }
-.nb-aktif { background:var(--warn-soft);  color:var(--warn); }
-.nb-lock  { background:var(--rule);       color:var(--muted); }
+.sb-footer button {
+  font: 600 11px/1 var(--f-mono); background: none; border: 1px solid rgba(255,255,255,.12);
+  color: var(--sb-txt-muted); padding: 6px 12px; border-radius: 6px; cursor: pointer; width: 100%;
+  letter-spacing: .03em; transition: all .12s;
+}
+.sb-footer button:hover { border-color: rgba(255,255,255,.3); color: #fff; }
 
-.side-footer {
-  padding:12px 20px; border-top:1px solid var(--rule); flex:0 0 auto;
+/* ═══════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════ */
+#content-wrap {
+  margin-left: var(--sb-w); flex: 1; display: flex; flex-direction: column; min-width: 0;
 }
-.side-footer button {
-  font:600 12px/1 var(--f-mono); background:none; border:1px solid var(--rule);
-  color:var(--muted); padding:5px 10px; border-radius:6px; cursor:pointer;
+#alert-bar {
+  background: linear-gradient(90deg, #c0392b, #e74c3c);
+  color: #fff; padding: 10px 24px; font: 600 13px/1.4 var(--f-body);
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
 }
-.side-footer button:hover { color:var(--ink); border-color:var(--muted); }
+#alert-bar[hidden] { display: none; }
+.alert-pill {
+  background: rgba(255,255,255,.2); border-radius: 999px; padding: 3px 10px;
+  font: 700 11px/1 var(--f-mono); letter-spacing: .04em; cursor: pointer; white-space: nowrap;
+}
+.alert-pill:hover { background: rgba(255,255,255,.35); }
+#main { flex: 1; padding: 28px 32px 80px; max-width: 1120px; }
+.page-title { font: 800 28px/1.1 var(--f-display); font-stretch: 85%; letter-spacing: -.02em; margin: 0 0 4px; }
+.page-sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
 
-/* ── Main ── */
-#main { margin-left:var(--side-w); padding:32px 36px 80px; min-height:100vh; }
+/* Stats Row */
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+.stat-card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: var(--r);
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 4px;
+}
+.stat-label { font: 600 11px/1 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.stat-num { font: 800 36px/1 var(--f-display); letter-spacing: -.02em; }
+.stat-num.red  { color: var(--bad); }
+.stat-num.amber{ color: var(--warn); }
+.stat-num.green{ color: var(--ok); }
+.stat-desc { font-size: 13px; color: var(--muted); }
 
-/* ── Period Banner ── */
-.period-block { margin-bottom:40px; }
-.period-header {
-  background:var(--card); border:1px solid var(--rule); border-radius:var(--r);
-  padding:20px 24px 20px; margin-bottom:20px;
-  display:flex; align-items:flex-start; gap:20px;
+/* ═══════════════════════════════════════════
+   EXAM TIMELINE
+═══════════════════════════════════════════ */
+.section-label {
+  font: 700 13px/1 var(--f-mono); letter-spacing: .07em; text-transform: uppercase;
+  color: var(--muted); margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
 }
-.ph-left { flex:1; min-width:0; }
-.ph-eyebrow {
-  font: 600 11px/1 var(--f-mono); letter-spacing:.08em; text-transform:uppercase;
-  color:var(--accent); margin-bottom:5px;
+.timeline-wrap {
+  background: var(--card); border: 1px solid var(--rule); border-radius: var(--r);
+  padding: 24px; margin-bottom: 28px; overflow-x: auto;
 }
-.ph-title { font: 800 22px/1.1 var(--f-display); font-stretch:85%; margin:0 0 4px; }
-.ph-desc { margin:0; font-size:14px; color:var(--muted); }
-.ph-right { flex:0 0 auto; text-align:right; }
-.ph-cd { font: 800 44px/1 var(--f-display); letter-spacing:-.02em; }
-.ph-cd-label { font: 600 10px/1 var(--f-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
-.ph-cd.red  { color:var(--bad); }
-.ph-cd.ok   { color:var(--ok); font-size:32px; }
-.ph-cd.warn { color:var(--warn); }
+.timeline {
+  display: flex; gap: 0; position: relative; min-width: 500px;
+}
+.timeline::before {
+  content: ""; position: absolute; top: 20px; left: 20px; right: 20px; height: 2px;
+  background: var(--rule); z-index: 0;
+}
+.tl-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; z-index: 1;
+  gap: 10px;
+}
+.tl-dot {
+  width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--card);
+  display: flex; align-items: center; justify-content: center;
+  font: 800 13px/1 var(--f-mono); color: #fff; flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--rule);
+}
+.tl-dot.done { background: #64748b; box-shadow: 0 0 0 2px #64748b; }
+.tl-info { text-align: center; display: flex; flex-direction: column; gap: 4px; padding: 0 8px; }
+.tl-name { font: 700 13px/1.2 var(--f-display); font-stretch: 85%; }
+.tl-date { font: 500 11px/1 var(--f-mono); color: var(--muted); }
+.tl-cd { font: 700 12px/1 var(--f-mono); }
+.tl-cd.urgent { color: var(--bad); }
+.tl-cd.soon   { color: var(--warn); }
+.tl-cd.done   { color: var(--muted); }
+.tl-btn {
+  font: 700 11px/1 var(--f-body); padding: 5px 12px; border-radius: 6px; border: 0;
+  cursor: pointer; white-space: nowrap; color: #fff; transition: opacity .12s;
+}
+.tl-btn:hover { opacity: .82; }
 
-.period-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+/* ═══════════════════════════════════════════
+   COURSE GRID
+═══════════════════════════════════════════ */
+.course-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px;
+  margin-bottom: 36px;
+}
 
-/* ── Course Grid ── */
-.cgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
-
-/* ── Course Card ── */
-.ccard {
-  background:var(--card); border:1px solid var(--rule); border-radius:var(--r);
-  padding:18px 18px 16px; display:flex; flex-direction:column; gap:9px;
-  transition:box-shadow .18s, transform .18s;
+/* Course Card */
+.cc {
+  background: var(--card); border: 1px solid var(--rule); border-radius: var(--r);
+  overflow: hidden; display: flex; flex-direction: column;
+  transition: transform .18s, box-shadow .18s;
 }
-.ccard:hover { box-shadow:0 4px 20px rgba(0,0,0,.09); transform:translateY(-2px); }
-.cc-top { display:flex; align-items:center; gap:7px; }
-.cc-dot { width:9px; height:9px; border-radius:50%; flex:0 0 auto; }
-.cc-badge {
-  font: 700 9px/1 var(--f-mono); letter-spacing:.06em; text-transform:uppercase;
-  padding:2px 7px; border-radius:4px; flex:0 0 auto;
+.cc:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.1); }
+.cc-stripe { height: 5px; }
+.cc-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+.cc-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.cc-code {
+  font: 600 10px/1 var(--f-mono); letter-spacing: .05em; padding: 2px 7px;
+  border-radius: 4px; border: 1px solid var(--rule); color: var(--muted); background: var(--paper);
 }
-.cb-uts  { background:var(--accent-soft); color:var(--accent); }
-.cb-uas  { background:var(--warn-soft);   color:var(--warn); }
-.cb-done { background:var(--ok-soft);     color:var(--ok); }
-.cc-code { font: 500 11px/1 var(--f-mono); color:var(--muted); }
-.cc-name { font: 700 15px/1.2 var(--f-display); font-stretch:85%; margin:0; }
-.cc-instructor { font-size:13px; color:var(--muted); }
-.cc-exam {
-  background:var(--paper); border-radius:7px; padding:9px 11px;
-  font-size:14px;
+.cc-type {
+  font: 700 9px/1 var(--f-mono); letter-spacing: .07em; text-transform: uppercase;
+  padding: 2px 7px; border-radius: 4px;
 }
-.cc-exam strong { display:block; font-weight:600; margin-bottom:1px; }
-.cc-exam .place { color:var(--muted); font-size:13px; }
-.cc-chips { display:flex; flex-wrap:wrap; gap:5px; }
+.ct-uas  { background: rgba(251,191,36,.15); color: #92600a; }
+.ct-done { background: rgba(100,116,139,.12); color: #64748b; }
+[data-theme="dark"] .ct-uas { background: rgba(251,191,36,.15); color: #fbbf24; }
+[data-theme="dark"] .ct-done { background: rgba(100,116,139,.2); color: #94a3b8; }
+.cc-name { font: 700 15px/1.25 var(--f-display); font-stretch: 85%; margin: 0; }
+.cc-name.muted { color: var(--muted); }
+.cc-instructor { font-size: 13px; color: var(--muted); }
+.cc-exam-box {
+  background: var(--paper); border-radius: 8px; padding: 10px 12px;
+  display: grid; gap: 3px;
+}
+.cc-exam-box.done { opacity: .6; }
+.cc-exam-date { font: 600 13px/1 var(--f-body); }
+.cc-exam-meta { font: 500 12px/1 var(--f-mono); color: var(--muted); }
+.cc-chips { display: flex; flex-wrap: wrap; gap: 5px; }
 .cc-chip {
-  font: 600 11px/1 var(--f-mono); border:1px solid var(--rule);
-  background:var(--paper); color:var(--muted); padding:3px 8px; border-radius:5px;
+  font: 600 11px/1 var(--f-mono); border: 1px solid var(--rule); border-radius: 5px;
+  padding: 3px 8px; color: var(--muted); background: var(--paper);
 }
 .cc-countdown {
-  font-size:14px; font-weight:700; display:flex; align-items:center; gap:5px;
+  font: 700 13px/1 var(--f-mono); display: flex; align-items: center; gap: 5px;
 }
-.cc-countdown.urgent { color:var(--bad); }
-.cc-countdown.soon   { color:var(--warn); }
-.cc-countdown.done   { color:var(--ok); }
-.cc-btn {
-  margin-top:4px; padding:9px 16px; background:var(--accent); color:var(--accent-ink);
-  border:0; border-radius:var(--r); font: 700 13px/1 var(--f-body); cursor:pointer;
-  transition:opacity .15s; width:100%;
+.ccd-urgent { color: var(--bad); }
+.ccd-soon   { color: var(--warn); }
+.ccd-ok     { color: var(--ok); }
+.ccd-muted  { color: var(--muted); }
+.cc-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.btn-primary {
+  flex: 1; padding: 10px 14px; background: var(--accent); color: #fff; border: 0;
+  border-radius: 8px; font: 700 13px/1 var(--f-body); cursor: pointer;
+  transition: opacity .12s; white-space: nowrap; text-align: center;
 }
-.cc-btn:hover { opacity:.85; }
-.cc-btn.ghost {
-  background:var(--paper); color:var(--ink); border:1px solid var(--rule);
+.btn-primary:hover { opacity: .85; }
+.btn-secondary {
+  padding: 10px 14px; background: var(--paper); color: var(--ink); border: 1px solid var(--rule);
+  border-radius: 8px; font: 600 12px/1 var(--f-body); cursor: pointer;
+  transition: background .12s; white-space: nowrap;
 }
+.btn-secondary:hover { background: var(--rule); }
+.btn-disabled { opacity: .4; cursor: not-allowed; }
 
-/* ── Viewer Overlay ── */
-#viewer {
-  position:fixed; inset:0; z-index:100;
-  display:flex; flex-direction:column; background:var(--paper);
+/* UTS section is smaller */
+.uts-section-wrap { opacity: .75; }
+.uts-label { margin-bottom: 12px; }
+.uts-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 12px;
+  margin-bottom: 20px;
 }
-#viewer[hidden] { display:none !important; }
+.uts-card {
+  background: var(--card); border: 1px solid var(--rule); border-radius: 8px;
+  padding: 14px 16px; display: flex; align-items: center; gap: 12px;
+}
+.uts-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.uts-info { flex: 1; min-width: 0; }
+.uts-name { font: 600 13px/1.2 var(--f-display); font-stretch: 85%; color: var(--muted); }
+.uts-date { font: 500 11px/1 var(--f-mono); color: var(--muted); margin-top: 2px; }
+.uts-open {
+  font: 600 11px/1 var(--f-mono); padding: 5px 10px; border-radius: 6px;
+  border: 1px solid var(--rule); background: none; cursor: pointer; color: var(--muted); white-space: nowrap;
+}
+.uts-open:hover { color: var(--ink); border-color: var(--muted); }
+
+/* ═══════════════════════════════════════════
+   IFRAME VIEWER
+═══════════════════════════════════════════ */
+#viewer {
+  position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column;
+  background: var(--paper);
+}
+#viewer[hidden] { display: none !important; }
 #vbar {
-  display:flex; align-items:center; gap:10px; padding:8px 14px;
-  background:var(--card); border-bottom:1px solid var(--rule); flex:0 0 auto;
+  display: flex; align-items: center; gap: 10px; padding: 10px 16px;
+  background: var(--sb-bg); flex-shrink: 0;
 }
 #vback {
-  font:700 13px/1 var(--f-body); background:none; border:1px solid var(--rule);
-  color:var(--ink); padding:6px 12px; border-radius:7px; cursor:pointer;
-  display:flex; align-items:center; gap:5px; white-space:nowrap;
+  display: flex; align-items: center; gap: 6px; padding: 7px 14px;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.12);
+  color: #fff; font: 700 12px/1 var(--f-body); border-radius: 7px; cursor: pointer;
+  transition: background .12s; white-space: nowrap;
 }
-#vback:hover { background:var(--paper); }
-#vtitle { font:700 14px/1.2 var(--f-display); font-stretch:85%; flex:1; }
+#vback:hover { background: rgba(255,255,255,.18); }
+.vbar-title-wrap { flex: 1; min-width: 0; }
+#vtitle { font: 700 14px/1.2 var(--f-display); font-stretch: 85%; color: #fff; display: block; }
+#vexam  { font: 500 11px/1 var(--f-mono); color: var(--sb-txt-muted); margin-top: 2px; display: block; }
 #vnewtab {
-  font:600 12px/1 var(--f-mono); background:none; border:1px solid var(--rule);
-  color:var(--muted); padding:5px 10px; border-radius:6px; cursor:pointer; white-space:nowrap;
+  font: 600 11px/1 var(--f-mono); background: none; border: 1px solid rgba(255,255,255,.18);
+  color: var(--sb-txt-muted); padding: 6px 11px; border-radius: 6px; cursor: pointer;
+  transition: all .12s; white-space: nowrap;
 }
-#vnewtab:hover { color:var(--ink); }
-#vframe { flex:1; border:0; width:100%; }
+#vnewtab:hover { color: #fff; border-color: rgba(255,255,255,.4); }
+#vframe { flex: 1; border: 0; width: 100%; }
 
-/* ── Mobile FAB ── */
-#menu-fab {
-  position:fixed; bottom:20px; right:20px; width:48px; height:48px;
-  border-radius:50%; background:var(--accent); color:var(--accent-ink); border:0;
-  font-size:18px; cursor:pointer; display:none; align-items:center; justify-content:center;
-  box-shadow:0 4px 14px rgba(0,0,0,.22); z-index:20;
+/* ═══════════════════════════════════════════
+   RESPONSIVE + FAB
+═══════════════════════════════════════════ */
+#mob-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 40;
 }
-#overlay {
-  display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:9;
+#mob-fab {
+  display: none; position: fixed; bottom: 20px; right: 20px; width: 50px; height: 50px;
+  border-radius: 50%; background: var(--sb-bg); color: #fff; border: 0; font-size: 20px;
+  cursor: pointer; align-items: center; justify-content: center; z-index: 60;
+  box-shadow: 0 4px 16px rgba(0,0,0,.3);
+}
+@media (max-width: 860px) {
+  #sidebar { transform: translateX(calc(-1 * var(--sb-w))); box-shadow: 4px 0 24px rgba(0,0,0,.3); }
+  #sidebar.open { transform: translateX(0); }
+  #content-wrap { margin-left: 0; }
+  #mob-fab { display: flex; }
+  #main { padding: 16px 16px 72px; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 520px) {
+  .stats-row { grid-template-columns: 1fr; }
+  .course-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width:800px) {
-  :root { --side-w:0px; }
-  #side { transform:translateX(-248px); width:248px; box-shadow:4px 0 20px rgba(0,0,0,.14); }
-  #side.open { transform:translateX(0); }
-  #main { margin-left:0; padding:16px 16px 72px; }
-  #menu-fab { display:flex; }
-  .period-header { flex-direction:column; }
-  .ph-right { align-self:flex-start; }
-}
-
-/* ── Dark mode toggle ── */
-.theme-btn {
-  font:600 11px/1 var(--f-mono); background:none; border:1px solid var(--rule);
-  color:var(--muted); padding:5px 10px; border-radius:6px; cursor:pointer;
-  width:100%; text-align:left;
-}
-.theme-btn:hover { color:var(--ink); border-color:var(--muted); }
+/* Hr divider */
+.section-divider { border: 0; border-top: 1px solid var(--rule); margin: 36px 0 28px; }
 </style>
 </head>
 <body>
 
-<div id="overlay" onclick="closeSide()"></div>
-<button id="menu-fab" onclick="toggleSide()" aria-label="Menu">☰</button>
+<div id="mob-overlay" onclick="closeSidebar()"></div>
+<button id="mob-fab" onclick="toggleSidebar()" aria-label="Menu">☰</button>
 
-<aside id="side">
-  <div class="brand">
-    <div class="brand-name">Ruang Belajar</div>
-    <span class="brand-sub">MTI UGM · Kelas PLN · Angkatan 2026</span>
+<!-- ═══ SIDEBAR ═══ -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">RB</div>
+    <div class="sb-logo-text">
+      <strong>Ruang Belajar</strong>
+      <small>MTI UGM · PLN · 2026</small>
+    </div>
   </div>
-  <nav class="sidenav" id="sidenav"></nav>
-  <div class="side-footer">
-    <button class="theme-btn" onclick="toggleTheme()">🌙 Ganti tema</button>
+  <nav class="sb-nav" id="sb-nav"></nav>
+  <div class="sb-footer">
+    <button onclick="toggleTheme()" id="theme-btn">☀ Mode terang</button>
   </div>
 </aside>
 
-<main id="main">
-  <div id="content"></div>
-</main>
+<!-- ═══ CONTENT ═══ -->
+<div id="content-wrap">
+  <div id="alert-bar" hidden>
+    <span>⚡ Ujian segera:</span>
+    <span id="alert-items"></span>
+  </div>
 
+  <div id="main">
+    <h1 class="page-title">Selamat belajar, semangat UAS! 💪</h1>
+    <p class="page-sub">MTI UGM Kelas PLN · Angkatan 2026 · Semester 1</p>
+
+    <!-- Stats -->
+    <div class="stats-row" id="stats-row"></div>
+
+    <!-- Exam Timeline -->
+    <div class="section-label">📅 Jadwal Ujian UAS</div>
+    <div class="timeline-wrap">
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+    <!-- UAS courses -->
+    <div class="section-label">📚 Materi UAS</div>
+    <div class="course-grid" id="uas-grid"></div>
+
+    <hr class="section-divider">
+
+    <!-- UTS done -->
+    <div class="uts-section-wrap">
+      <div class="section-label uts-label">✓ UTS Semester 1 — Selesai</div>
+      <div class="uts-grid" id="uts-grid"></div>
+      <button class="btn-secondary" onclick="openViewer('out_index.htm','Ruang Belajar UTS — Semua Mata Kuliah', '')">
+        Buka Aplikasi UTS (4 Matkul) →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ VIEWER ═══ -->
 <div id="viewer" hidden role="dialog" aria-modal="true">
   <div id="vbar">
     <button id="vback" onclick="closeViewer()">← Kembali</button>
-    <span id="vtitle"></span>
+    <div class="vbar-title-wrap">
+      <span id="vtitle"></span>
+      <span id="vexam"></span>
+    </div>
     <button id="vnewtab" onclick="openNewTab()">↗ Tab baru</button>
   </div>
-  <iframe id="vframe" src="" title="Aplikasi belajar"></iframe>
+  <iframe id="vframe" src="" title="Aplikasi belajar" allow="fullscreen"></iframe>
 </div>
 
 <script>
 /* ================================================================
-   DATA — tambah/edit periode dan course di sini
+   DATA — tambah course baru: copy satu objek di UAS_COURSES, ubah nilainya
    ================================================================ */
-const DATA = [
+
+const UAS_COURSES = [
   {
-    id: "uts-s1",
-    smt: "Semester 1",
-    label: "UTS Semester 1",
-    status: "done", // "done" | "active" | "lock"
-    file: "out_index.htm",
-    courses: [
-      {
-        name: "Metode Penyelesaian Masalah dan Pemodelan",
-        code: "TIF256104",
-        instructor: "Dr. Indriana Hidayah, M.Sc.",
-        color: "#1f5fbf",
-        exam: { ts: 1791957600000, label: "Rabu, 14 Okt 2026", time: "10.00–12.00" },
-        place: "Ruang S110 (eLOK + SEB)",
-        format: "20 soal PG, closed book",
-      },
-      {
-        name: "Metodologi, Etika Penelitian dan Proposal Tesis",
-        code: "TIF266101",
-        instructor: "Dr. Warsun Najib",
-        color: "#7c3aed",
-        exam: { ts: 1792033200000, label: "Kamis, 15 Okt 2026", time: "10.00–12.00" },
-        place: "Ruang S110",
-        format: "Critical reading + kuis PG",
-      },
-      {
-        name: "Perspektif tentang Informasi",
-        code: "TIF226101",
-        instructor: "Dr. Warsun Najib",
-        color: "#0d9488",
-        exam: { ts: 1792044000000, label: "Kamis, 15 Okt 2026", time: "13.00–15.00" },
-        place: "Ruang S110",
-        format: "Esai 4 soal, open book",
-      },
-      {
-        name: "Statistika Lanjut",
-        code: "TIF226102",
-        instructor: "Prof. Hanung · Dr. Dony Ariananda",
-        color: "#b45309",
-        exam: { ts: 1792130400000, label: "Jumat, 16 Okt 2026", time: "13.00–15.00" },
-        place: "Ruang S110",
-        format: "Esai hitungan, semi open",
-      },
+    id: "perspektif",
+    name: "Perspektif tentang Informasi",
+    code: "TIF226101",
+    instructor: "Dr. Warsun Najib",
+    color: "#0d9488",
+    exam: {
+      ts: new Date("2026-12-15T13:00:00+07:00").getTime(),
+      label: "Selasa, 15 Des 2026",
+      time: "13.00–15.00",
+      place: "Ruang E6 Lantai 3",
+      format: "Esai open book"
+    },
+    file: "respektif.html",
+    extras: []
+  },
+  {
+    id: "mpmp",
+    name: "Metode Penyelesaian Masalah dan Pemodelan",
+    code: "TIF256104",
+    instructor: "Dr. Indriana Hidayah, M.Sc.",
+    color: "#1f5fbf",
+    exam: {
+      ts: new Date("2026-12-16T10:00:00+07:00").getTime(),
+      label: "Rabu, 16 Des 2026",
+      time: "10.00–12.00",
+      place: "Ruang S110 (eLOK + SEB)",
+      format: "Closed book"
+    },
+    file: "Metode Penyelesaian Masalah.html",
+    extras: [
+      { label: "Pembahasan Quiz 1", file: "Pembahasan_Quiz_1_Pemodelan_UGM.docx" },
+      { label: "Pembahasan Quiz 2", file: "Pembahasan_Quiz_2_Pemodelan_UGM.docx" },
+      { label: "Buku Latihan UAS", file: "Buku-Latihan-UAS-v5.pdf" }
     ]
   },
   {
-    id: "uas-s1",
-    smt: "Semester 1",
-    label: "UAS Semester 1",
-    status: "active",
-    courses: [
-      {
-        name: "Perspektif tentang Informasi",
-        code: "TIF226101",
-        instructor: "Dr. Warsun Najib",
-        color: "#0d9488",
-        exam: { ts: new Date("2026-12-15T13:00:00+07:00").getTime(), label: "Selasa, 15 Des 2026", time: "13.00–15.00" },
-        place: "Ruang E6 Lantai 3",
-        format: "Esai open book",
-        file: "respektif.html",
-      },
-      {
-        name: "Metode Penyelesaian Masalah dan Pemodelan",
-        code: "TIF256104",
-        instructor: "Dr. Indriana Hidayah, M.Sc.",
-        color: "#1f5fbf",
-        exam: { ts: new Date("2026-12-16T10:00:00+07:00").getTime(), label: "Rabu, 16 Des 2026", time: "10.00–12.00" },
-        place: "Ruang S110 (eLOK + SEB)",
-        format: "Closed book",
-        file: "Metode Penyelesaian Masalah.html",
-      },
-      {
-        name: "Statistika Lanjut",
-        code: "TIF226102",
-        instructor: "Dr. Syukron Abu Ishaq Alfarozi, Ph.D.",
-        color: "#b45309",
-        exam: { ts: new Date("2026-12-17T13:00:00+07:00").getTime(), label: "Kamis, 17 Des 2026", time: "13.00–15.00" },
-        place: "Ruang E6 S304",
-        format: "Esai hitungan, 1 lembar A4",
-        file: "statistik.html",
-      },
-      {
-        name: "Komputer dan Masyarakat",
-        code: "TIF226103",
-        instructor: "Dr. Ir. Rudy Hartanto, M.T.",
-        color: "#059669",
-        exam: { ts: new Date("2026-12-17T07:30:00+07:00").getTime(), label: "Kamis, 17 Des 2026", time: "07.30–09.30" },
-        place: "Ruang E6 S304",
-        format: "Closed book",
-        file: "komputer dan masyarakat.html",
-      },
+    id: "statistika",
+    name: "Statistika Lanjut",
+    code: "TIF226102",
+    instructor: "Dr. Syukron Abu Ishaq Alfarozi, Ph.D.",
+    color: "#b45309",
+    exam: {
+      ts: new Date("2026-12-17T13:00:00+07:00").getTime(),
+      label: "Kamis, 17 Des 2026",
+      time: "13.00–15.00",
+      place: "Ruang E6 S304",
+      format: "Esai hitungan · 1 lembar A4"
+    },
+    file: "statistik.html",
+    extras: [
+      { label: "Buku Latihan UAS", file: "Buku-Latihan-UAS-v5.pdf" }
     ]
   },
-  /* ── Tambah periode baru di sini ──────────────────────────────
   {
-    id: "uts-s2",
-    smt: "Semester 2",
-    label: "UTS Semester 2",
-    status: "lock",
-    courses: [
-      { name: "Nama Matkul", code: "TIFXXXXXX", instructor: "...", color: "#1f5fbf",
-        exam: { ts: 0, label: "Tanggal", time: "00.00–00.00" },
-        place: "...", format: "...", file: "nama-file.html" },
-    ]
-  },
-  ─────────────────────────────────────────────────────────────── */
+    id: "komputer",
+    name: "Komputer dan Masyarakat",
+    code: "TIF256105",
+    instructor: "Dr. Ir. Rudy Hartanto, M.T.",
+    color: "#059669",
+    exam: {
+      ts: new Date("2026-12-17T07:30:00+07:00").getTime(),
+      label: "Kamis, 17 Des 2026",
+      time: "07.30–09.30",
+      place: "Ruang E6 S304",
+      format: "Closed book"
+    },
+    file: "komputer dan masyarakat.html",
+    extras: []
+  }
+];
+
+const UTS_COURSES = [
+  { name: "Metode Penyelesaian Masalah dan Pemodelan", code: "TIF256104", color: "#1f5fbf",
+    examLabel: "14 Okt 2026", ts: 1791957600000 },
+  { name: "Metodologi, Etika Penelitian dan Proposal Tesis", code: "TIF266101", color: "#7c3aed",
+    examLabel: "15 Okt 2026", ts: 1792033200000 },
+  { name: "Perspektif tentang Informasi", code: "TIF226101", color: "#0d9488",
+    examLabel: "15 Okt 2026", ts: 1792044000000 },
+  { name: "Statistika Lanjut", code: "TIF226102", color: "#b45309",
+    examLabel: "16 Okt 2026", ts: 1792130400000 },
+  { name: "Kolaborasi dan Jejaring", code: "FTK256102", color: "#0891b2",
+    examLabel: "Okt 2026", ts: 1792200000000 },
+  { name: "Metodologi, Etika Penelitian dan Proposal Tesis", code: "TIF266101", color: "#7c3aed",
+    examLabel: "Okt 2026", ts: 1792033200000 }
 ];
 
 /* ================================================================
    HELPERS
-   ================================================================ */
+================================================================ */
 function cdiff(ts) {
   const ms = ts - Date.now();
   if (ms <= 0) return null;
   const d = Math.floor(ms / 86400000);
   const h = Math.floor((ms % 86400000) / 3600000);
   const m = Math.floor((ms % 3600000) / 60000);
-  return { d, h, m };
+  return { d, h, m, ms };
 }
 
-function cdHtml(ts) {
+function cdText(ts) {
   const c = cdiff(ts);
-  if (!c) return { html: '<span class="cc-countdown done">✓ Selesai</span>', level: "done" };
-  if (c.d === 0) return { html: `<span class="cc-countdown urgent">🔴 Hari ini — ${c.h} jam ${c.m} menit lagi!</span>`, level: "urgent" };
-  if (c.d === 1) return { html: `<span class="cc-countdown urgent">🔴 Besok — ${c.h} jam ${c.m} menit lagi</span>`, level: "urgent" };
-  if (c.d <= 3) return { html: `<span class="cc-countdown soon">🟡 ${c.d} hari lagi</span>`, level: "soon" };
-  return { html: `<span class="cc-countdown">${c.d} hari lagi</span>`, level: "normal" };
+  if (!c) return { txt: "✓ Selesai", cls: "ccd-ok" };
+  if (c.d === 0) return { txt: `Hari ini! ${c.h}j ${c.m}m lagi`, cls: "ccd-urgent" };
+  if (c.d === 1) return { txt: `Besok! ${c.h}j ${c.m}m lagi`, cls: "ccd-urgent" };
+  if (c.d <= 3) return { txt: `${c.d} hari lagi`, cls: "ccd-soon" };
+  return { txt: `${c.d} hari lagi`, cls: "ccd-muted" };
 }
 
-function esc(s) {
-  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#x27;");
-}
-
-/* ================================================================
-   RENDER SIDEBAR
-   ================================================================ */
-function renderSideNav() {
-  const smts = [...new Set(DATA.map(p => p.smt))];
-  let h = "";
-  smts.forEach(smt => {
-    h += `<div class="nav-section">`;
-    h += `<span class="nav-sep-label">${esc(smt)}</span>`;
-    DATA.filter(p => p.smt === smt).forEach(p => {
-      const badge = p.status === "done"  ? '<span class="nbadge nb-done">Selesai</span>'
-                  : p.status === "active"? '<span class="nbadge nb-aktif">Aktif</span>'
-                  :                        '<span class="nbadge nb-lock">Segera</span>';
-      const locked = p.status === "lock" ? " locked" : "";
-      h += `<button class="nav-item${locked}" onclick="gotoSection('${p.id}')">${esc(p.label)}${badge}</button>`;
-    });
-    h += `</div>`;
-  });
-  h += `<div class="nav-section">`;
-  h += `<span class="nav-sep-label">Semester 2</span>`;
-  h += `<button class="nav-item locked">UTS Semester 2 <span class="nbadge nb-lock">Segera</span></button>`;
-  h += `<button class="nav-item locked">UAS Semester 2 <span class="nbadge nb-lock">Segera</span></button>`;
-  h += `</div>`;
-  document.getElementById("sidenav").innerHTML = h;
+function e(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+                  .replace(/"/g,"&quot;").replace(/'/g,"&#x27;");
 }
 
 /* ================================================================
-   RENDER CONTENT
-   ================================================================ */
-function renderContent() {
+   RENDER SIDEBAR NAV
+================================================================ */
+function renderSidebar() {
   let h = "";
-  DATA.forEach((p, pi) => {
-    const isDone   = p.status === "done";
-    const isActive = p.status === "active";
-    const isLock   = p.status === "lock";
+  h += `<span class="sb-section-label">Menu</span>`;
+  h += `<button class="sb-link active" onclick="scrollTop()">
+    <svg class="sb-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2l5 5H9v7H7V7H3L8 2z"/></svg>
+    Dashboard
+  </button>`;
+  h += `<span class="sb-section-label">Semester 1</span>`;
+  h += `<button class="sb-link" onclick="scrollToEl('uas-section')">
+    <svg class="sb-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    UAS Semester 1 <span class="sb-badge sbb-aktif">Aktif</span>
+  </button>`;
+  h += `<button class="sb-link" onclick="scrollToEl('uts-section')">
+    <svg class="sb-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M4 7.5A3.5 3.5 0 0 1 7.5 4h1A3.5 3.5 0 0 1 12 7.5v1A3.5 3.5 0 0 1 8.5 12h-1A3.5 3.5 0 0 1 4 8.5v-1z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 8l1.5 1.5L10 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    UTS Semester 1 <span class="sb-badge sbb-done">Selesai</span>
+  </button>`;
+  h += `<span class="sb-section-label">Semester 2</span>`;
+  h += `<button class="sb-link locked" disabled>
+    <svg class="sb-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="7" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    UAS Semester 2 <span class="sb-badge sbb-lock">Segera</span>
+  </button>`;
+  document.getElementById("sb-nav").innerHTML = h;
+}
 
-    // Find nearest upcoming exam
-    let nearest = null, nearestMs = Infinity;
-    p.courses.forEach(c => {
-      const diff = c.exam.ts - Date.now();
-      if (diff > 0 && diff < nearestMs) { nearestMs = diff; nearest = c; }
-    });
-    const nearestCd = nearest ? cdiff(nearest.exam.ts) : null;
-
-    h += `<div class="period-block" id="${p.id}">`;
-
-    /* Banner */
-    h += `<div class="period-header">`;
-    h += `<div class="ph-left">`;
-    h += `<div class="ph-eyebrow">${esc(p.label)}</div>`;
-    if (isDone) {
-      h += `<h2 class="ph-title">${esc(p.label)}</h2>`;
-      h += `<p class="ph-desc">Semua ujian telah selesai. Materi tersedia sebagai referensi.</p>`;
-    } else if (isActive && nearest) {
-      h += `<h2 class="ph-title">Ujian Akhir Semester — ${esc(p.smt)}</h2>`;
-      h += `<p class="ph-desc">Ujian terdekat: <b>${esc(nearest.name)}</b>, ${esc(nearest.exam.label)} pukul ${esc(nearest.exam.time)}</p>`;
-    } else {
-      h += `<h2 class="ph-title">${esc(p.label)}</h2>`;
-      h += `<p class="ph-desc">Belum dimulai. Tambahkan file course untuk mengaktifkan periode ini.</p>`;
-    }
-    h += `</div>`;
-
-    if (isDone) {
-      h += `<div class="ph-right"><div class="ph-cd ok">✓</div><div class="ph-cd-label">Semua selesai</div></div>`;
-    } else if (isActive && nearestCd) {
-      const cls = nearestCd.d === 0 ? "red" : nearestCd.d <= 3 ? "warn" : "";
-      h += `<div class="ph-right">`;
-      h += `<div class="ph-cd ${cls}" id="banner-cd-${p.id}">${nearestCd.d}</div>`;
-      h += `<div class="ph-cd-label">hari menuju ujian</div>`;
-      h += `</div>`;
-    }
-    h += `</div>`; /* /period-header */
-
-    /* Quick action for UTS done period */
-    if (isDone && p.file) {
-      h += `<div class="period-actions">`;
-      h += `<button class="cc-btn" style="width:auto;padding:9px 20px" onclick="openViewer('${esc(p.file)}','${esc(p.label)} — Semua Materi UTS')">Buka Aplikasi UTS (4 Matkul) →</button>`;
-      h += `</div>`;
-    }
-
-    /* Cards */
-    h += `<div class="cgrid">`;
-    p.courses.forEach(c => {
-      const cd = cdHtml(c.exam.ts);
-      const badgeCls = isDone ? "cb-done" : "cb-uas";
-      const badgeLbl = isDone ? "UTS · Selesai" : "UAS";
-      const hasFile  = !isDone && c.file;
-      const fileAttr = c.file ? esc(c.file) : "";
-
-      h += `<div class="ccard">`;
-      h += `<div class="cc-top">
-        <div class="cc-dot" style="background:${c.color}"></div>
-        <span class="cc-badge ${badgeCls}">${badgeLbl}</span>
-        <span class="cc-code">${esc(c.code)}</span>
-      </div>`;
-      h += `<h3 class="cc-name">${esc(c.name)}</h3>`;
-      h += `<div class="cc-instructor">${esc(c.instructor)}</div>`;
-      h += `<div class="cc-exam">
-        <strong>${esc(c.exam.label)} · ${esc(c.exam.time)}</strong>
-        <span class="place">${esc(c.place)}</span>
-      </div>`;
-      h += `<div class="cc-chips"><span class="cc-chip">${esc(c.format)}</span></div>`;
-      if (!isDone) {
-        h += `<div id="ccd-${c.code.replace(/\W/g,"_")}">${cd.html}</div>`;
-      }
-      if (hasFile) {
-        h += `<button class="cc-btn" onclick="openViewer('${fileAttr}','${esc(c.name)}')">Buka Materi UAS →</button>`;
-      } else if (isDone) {
-        h += `<button class="cc-btn ghost" onclick="openViewer('${esc(p.file)}','${esc(p.label)} — Semua Materi UTS')">Lihat Materi UTS</button>`;
-      }
-      h += `</div>`; /* /ccard */
-    });
-    h += `</div>`; /* /cgrid */
-
-    if (pi < DATA.length - 1) h += `<hr style="margin:36px 0 32px;border:0;border-top:1px solid var(--rule)">`;
-    h += `</div>`; /* /period-block */
+/* ================================================================
+   RENDER ALERT BAR
+================================================================ */
+function renderAlertBar() {
+  const urgent = UAS_COURSES.filter(c => {
+    const cd = cdiff(c.exam.ts);
+    return cd && cd.d < 2;
   });
+  if (urgent.length === 0) {
+    // also show for d < 4
+    const soon = UAS_COURSES.filter(c => {
+      const cd = cdiff(c.exam.ts);
+      return cd && cd.d < 4;
+    });
+    if (soon.length === 0) return;
+    const bar = document.getElementById("alert-bar");
+    bar.style.background = "linear-gradient(90deg, #92600a, #b97d1a)";
+    bar.hidden = false;
+    document.getElementById("alert-items").innerHTML = soon.map(c => {
+      const cd = cdiff(c.exam.ts);
+      return `<span class="alert-pill" onclick="openViewer('${e(c.file)}','${e(c.name)}','${e(c.exam.label+' '+c.exam.time)}')">${e(c.name.split(" ").slice(-1)[0])} — ${cd.d}h lagi</span>`;
+    }).join(" ");
+    return;
+  }
+  const bar = document.getElementById("alert-bar");
+  bar.hidden = false;
+  document.getElementById("alert-items").innerHTML = urgent.map(c => {
+    const cd = cdiff(c.exam.ts);
+    const when = cd.d === 0 ? `hari ini pukul ${c.exam.time}` : `besok ${c.exam.label.split(",")[0]} pukul ${c.exam.time}`;
+    return `<span class="alert-pill" onclick="openViewer('${e(c.file)}','${e(c.name)}','${e(c.exam.label+' '+c.exam.time)}')">${e(c.name)} — ${when}</span>`;
+  }).join(" ");
+}
 
-  document.getElementById("content").innerHTML = h;
+/* ================================================================
+   RENDER STATS ROW
+================================================================ */
+function renderStats() {
+  const remaining = UAS_COURSES.filter(c => cdiff(c.exam.ts)).length;
+  let nearestMs = Infinity, nearestDays = 0;
+  UAS_COURSES.forEach(c => {
+    const cd = cdiff(c.exam.ts);
+    if (cd && cd.ms < nearestMs) { nearestMs = cd.ms; nearestDays = cd.d; }
+  });
+  const matCount = UAS_COURSES.filter(c => c.file).length;
+  const nearestCls = nearestDays === 0 ? "red" : nearestDays <= 2 ? "amber" : "green";
+  document.getElementById("stats-row").innerHTML = `
+    <div class="stat-card">
+      <div class="stat-label">Ujian UAS Tersisa</div>
+      <div class="stat-num ${remaining > 0 ? 'amber' : 'green'}">${remaining}</div>
+      <div class="stat-desc">dari 4 ujian UAS semester ini</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Hari Menuju Ujian Terdekat</div>
+      <div class="stat-num ${nearestCls}" id="stat-nearest">${nearestDays}</div>
+      <div class="stat-desc" id="stat-nearest-name">${UAS_COURSES.find(c => { const cd = cdiff(c.exam.ts); return cd && cd.ms === nearestMs; })?.name.split(" ").slice(0,3).join(" ") || "—"}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Materi Siap Dibuka</div>
+      <div class="stat-num green">${matCount}</div>
+      <div class="stat-desc">aplikasi belajar interaktif</div>
+    </div>`;
+}
+
+/* ================================================================
+   RENDER EXAM TIMELINE
+================================================================ */
+function renderTimeline() {
+  const all = UAS_COURSES.slice().sort((a, b) => a.exam.ts - b.exam.ts);
+  let h = "";
+  all.forEach(c => {
+    const cd = cdiff(c.exam.ts);
+    const done = !cd;
+    const dotStyle = `background:${done ? "#64748b" : c.color}`;
+    const cdInfo = done
+      ? { txt: "Selesai", cls: "done" }
+      : cd.d === 0 ? { txt: "Hari ini!", cls: "urgent" }
+      : cd.d === 1 ? { txt: "Besok", cls: "urgent" }
+      : cd.d <= 3  ? { txt: `${cd.d} hari`, cls: "soon" }
+      : { txt: `${cd.d} hari`, cls: "" };
+    const shortName = c.name.split(" ").slice(-2).join(" ");
+    h += `<div class="tl-item">
+      <div class="tl-dot${done ? " done" : ""}" style="${dotStyle}">${c.code.slice(-3)}</div>
+      <div class="tl-info">
+        <span class="tl-name">${e(shortName)}</span>
+        <span class="tl-date">${e(c.exam.label.replace(/\w+, /,""))}</span>
+        <span class="tl-date">${e(c.exam.time)}</span>
+        <span class="tl-cd ${cdInfo.cls}">${cdInfo.txt}</span>
+        ${!done ? `<button class="tl-btn" style="background:${c.color}" onclick="openViewer('${e(c.file)}','${e(c.name)}','${e(c.exam.label+" · "+c.exam.time)}')">Buka →</button>` : `<span style="font:600 11px/1 var(--f-mono);color:var(--muted)">✓</span>`}
+      </div>
+    </div>`;
+  });
+  document.getElementById("timeline").innerHTML = h;
+}
+
+/* ================================================================
+   RENDER UAS CARDS
+================================================================ */
+function renderUAS() {
+  let h = "";
+  UAS_COURSES.forEach(c => {
+    const cd = cdiff(c.exam.ts);
+    const cdInfo = cdText(c.exam.ts);
+    const extraBtns = c.extras.map(ex =>
+      `<button class="btn-secondary" onclick="window.open('${e(ex.file)}','_blank')" title="${e(ex.label)}">📄 ${e(ex.label)}</button>`
+    ).join("");
+
+    h += `<div class="cc">
+      <div class="cc-stripe" style="background:${c.color}"></div>
+      <div class="cc-body">
+        <div class="cc-top">
+          <span class="cc-code">${e(c.code)}</span>
+          <span class="cc-type ct-uas">UAS</span>
+        </div>
+        <h3 class="cc-name">${e(c.name)}</h3>
+        <div class="cc-instructor">${e(c.instructor)}</div>
+        <div class="cc-exam-box">
+          <div class="cc-exam-date">${e(c.exam.label)} · ${e(c.exam.time)}</div>
+          <div class="cc-exam-meta">${e(c.exam.place)}</div>
+        </div>
+        <div class="cc-chips"><span class="cc-chip">${e(c.exam.format)}</span></div>
+        <div class="cc-countdown ${cdInfo.cls}" id="ccd-${c.id}">${cdInfo.txt}</div>
+        <div class="cc-actions">
+          <button class="btn-primary" style="background:${c.color}" onclick="openViewer('${e(c.file)}','${e(c.name)}','${e(c.exam.label+" · "+c.exam.time)}')">Buka Materi →</button>
+          ${extraBtns}
+        </div>
+      </div>
+    </div>`;
+  });
+  document.getElementById("uas-grid").innerHTML = h;
+}
+
+/* ================================================================
+   RENDER UTS (compact)
+================================================================ */
+function renderUTS() {
+  // Deduplicate by code
+  const seen = new Set();
+  const courses = UTS_COURSES.filter(c => { if (seen.has(c.code)) return false; seen.add(c.code); return true; });
+  let h = "";
+  courses.forEach(c => {
+    h += `<div class="uts-card">
+      <div class="uts-dot" style="background:${c.color}"></div>
+      <div class="uts-info">
+        <div class="uts-name">${e(c.name)}</div>
+        <div class="uts-date">${e(c.code)} · UTS ${e(c.examLabel)}</div>
+      </div>
+      <button class="uts-open" onclick="openViewer('out_index.htm','${e(c.name)} — UTS','UTS Semester 1')">Buka</button>
+    </div>`;
+  });
+  document.getElementById("uts-grid").innerHTML = h;
 }
 
 /* ================================================================
    VIEWER
-   ================================================================ */
-let _currentFile = "";
-
-function openViewer(file, title) {
-  _currentFile = file;
+================================================================ */
+let _vFile = "";
+function openViewer(file, title, examMeta) {
+  _vFile = file;
   document.getElementById("vtitle").textContent = title;
+  document.getElementById("vexam").textContent = examMeta || "";
   document.getElementById("vframe").src = file;
   document.getElementById("viewer").hidden = false;
   document.body.style.overflow = "hidden";
 }
-
 function closeViewer() {
   document.getElementById("viewer").hidden = true;
   document.getElementById("vframe").src = "";
   document.body.style.overflow = "";
-  _currentFile = "";
+  _vFile = "";
 }
-
-function openNewTab() {
-  if (_currentFile) window.open(_currentFile, "_blank");
-}
-
-/* ================================================================
-   NAVIGATION & SCROLL
-   ================================================================ */
-function gotoSection(id) {
-  const el = document.getElementById(id);
-  if (el) {
-    const y = el.getBoundingClientRect().top + window.scrollY - 24;
-    window.scrollTo({ top: y, behavior: "smooth" });
-  }
-  if (window.innerWidth <= 800) closeSide();
-}
-
-function toggleSide() {
-  document.getElementById("side").classList.toggle("open");
-  document.getElementById("overlay").style.display =
-    document.getElementById("side").classList.contains("open") ? "block" : "none";
-}
-
-function closeSide() {
-  document.getElementById("side").classList.remove("open");
-  document.getElementById("overlay").style.display = "none";
-}
-
-function updateActiveNav() {
-  const offset = 60;
-  let activeId = null;
-  DATA.forEach(p => {
-    const el = document.getElementById(p.id);
-    if (el && el.getBoundingClientRect().top <= offset) activeId = p.id;
-  });
-  document.querySelectorAll(".nav-item[onclick]").forEach(b => {
-    const id = (b.getAttribute("onclick") || "").match(/'([^']+)'/)?.[1];
-    b.classList.toggle("active", id === activeId);
-  });
-}
-
-window.addEventListener("scroll", updateActiveNav, { passive: true });
+function openNewTab() { if (_vFile) window.open(_vFile, "_blank"); }
 window.addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(); });
 
 /* ================================================================
-   COUNTDOWN LIVE UPDATE
-   ================================================================ */
-function updateCountdowns() {
-  DATA.forEach(p => {
-    if (p.status !== "active") return;
-    let nearest = null, nearestMs = Infinity;
-    p.courses.forEach(c => {
-      const diff = c.exam.ts - Date.now();
-      if (diff > 0 && diff < nearestMs) { nearestMs = diff; nearest = c; }
-    });
-    if (nearest) {
-      const cd = cdiff(nearest.exam.ts);
-      const el = document.getElementById("banner-cd-" + p.id);
-      if (el && cd) el.textContent = cd.d;
-    }
-    p.courses.forEach(c => {
-      const el = document.getElementById("ccd-" + c.code.replace(/\W/g, "_"));
-      if (el) el.innerHTML = cdHtml(c.exam.ts).html;
-    });
-  });
+   SIDEBAR + SCROLL
+================================================================ */
+function toggleSidebar() {
+  const open = document.getElementById("sidebar").classList.toggle("open");
+  document.getElementById("mob-overlay").style.display = open ? "block" : "none";
 }
-setInterval(updateCountdowns, 60000);
+function closeSidebar() {
+  document.getElementById("sidebar").classList.remove("open");
+  document.getElementById("mob-overlay").style.display = "none";
+}
+function scrollTop() { window.scrollTo({ top: 0, behavior: "smooth" }); closeSidebar(); }
+function scrollToEl(id) {
+  const el = document.getElementById(id);
+  if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 20; window.scrollTo({ top: y, behavior: "smooth" }); }
+  closeSidebar();
+}
 
 /* ================================================================
    THEME
-   ================================================================ */
+================================================================ */
 function toggleTheme() {
-  const cur = document.documentElement.dataset.theme;
-  const next = cur === "dark" ? "light" : "dark";
-  document.documentElement.dataset.theme = next;
-  try { localStorage.setItem("rb-theme", next); } catch(e) {}
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.getElementById("theme-btn").textContent = dark ? "☀ Mode terang" : "🌙 Mode gelap";
+  try { localStorage.setItem("rb26-theme", dark ? "dark" : "light"); } catch(e) {}
 }
-try {
-  const t = localStorage.getItem("rb-theme");
-  if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
-} catch(e) {}
+(function() {
+  try {
+    const t = localStorage.getItem("rb26-theme");
+    if (t === "dark") {
+      document.documentElement.dataset.theme = "dark";
+      document.addEventListener("DOMContentLoaded", () => {
+        const btn = document.getElementById("theme-btn");
+        if (btn) btn.textContent = "☀ Mode terang";
+      });
+    }
+  } catch(e) {}
+})();
+
+/* ================================================================
+   LIVE COUNTDOWN UPDATE
+================================================================ */
+function updateLive() {
+  UAS_COURSES.forEach(c => {
+    const el = document.getElementById("ccd-" + c.id);
+    if (el) {
+      const cd = cdText(c.exam.ts);
+      el.textContent = cd.txt;
+      el.className = "cc-countdown " + cd.cls;
+    }
+  });
+  // Update stats nearest
+  let nearestMs = Infinity, nearestDays = 0;
+  UAS_COURSES.forEach(c => {
+    const cd = cdiff(c.exam.ts);
+    if (cd && cd.ms < nearestMs) { nearestMs = cd.ms; nearestDays = cd.d; }
+  });
+  const statEl = document.getElementById("stat-nearest");
+  if (statEl) statEl.textContent = nearestDays;
+}
+setInterval(updateLive, 60000);
+
+/* ================================================================
+   SECTION ANCHORS — add id to UAS/UTS sections
+================================================================ */
+document.addEventListener("DOMContentLoaded", function() {
+  const uasLabel = document.querySelector(".section-label");
+  if (uasLabel) uasLabel.id = "uas-section";
+  const divider = document.querySelector(".section-divider");
+  if (divider) divider.id = "uts-section";
+});
 
 /* ================================================================
    INIT
-   ================================================================ */
-renderSideNav();
-renderContent();
-updateActiveNav();
+================================================================ */
+renderSidebar();
+renderAlertBar();
+renderStats();
+renderTimeline();
+renderUAS();
+renderUTS();
 </script>
 </body>
 </html>
