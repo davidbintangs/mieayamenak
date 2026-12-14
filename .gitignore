@@ -1,0 +1,44 @@
+# Video — terlalu besar untuk GitHub
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# File Office & PDF besar (source materials, bukan produk utama)
+*.pptx
+*.ppt
+*.docx
+*.doc
+*.xlsx
+*.xls
+*.pdf
+
+# Kecuali README dan panduan penting
+!README*.md
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Folder semester (materi asli, hanya HTML app yang masuk repo)
+1. SMT 1/
+2. SMT 2/
+
+# Folder personal / non-app
+0. Pengenalan/
+99. Thesis/
+Claude outputs/
+
+# Folder Claude internal
+.claude/
+
+# Gambar WhatsApp dan file personal
+WhatsApp*/
+*.jpeg
+*.jpg
+*.png
+
+# Cache & temp
+*.tmp
+*.log

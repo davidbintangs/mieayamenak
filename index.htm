@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ruang Belajar — MTI UGM Kelas PLN 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --paper: #f4f6f3; --grid: rgba(31,95,191,.06); --card: #fff; --ink: #18212b;
+  --muted: #586470; --rule: #d7dcd5; --accent: #1f5fbf; --accent-ink: #fff;
+  --accent-soft: #e5edfa; --ok: #1d7448; --ok-soft: #e1f2e8;
+  --bad: #b3261e; --bad-soft: #fbe8e6; --warn: #8a5a00; --warn-soft: #fdf1d8;
+  --f-display: "Archivo","Arial Narrow","Helvetica Neue",Arial,sans-serif;
+  --f-body: "Source Sans 3","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --f-mono: "JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  --r: 10px; --side-w: 248px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --paper:#11151a; --grid:rgba(122,167,255,.05); --card:#192028; --ink:#e5e9ee;
+  --muted:#9aa5b0; --rule:#2b333d; --accent:#7aa7ff; --accent-ink:#0d1420;
+  --accent-soft:#1b2a45; --ok:#63c793; --ok-soft:#143020; --bad:#ff8a80;
+  --bad-soft:#3a1b19; --warn:#f0bf5a; --warn-soft:#33280f; color-scheme:dark;
+}}
+:root[data-theme="dark"] {
+  --paper:#11151a; --grid:rgba(122,167,255,.05); --card:#192028; --ink:#e5e9ee;
+  --muted:#9aa5b0; --rule:#2b333d; --accent:#7aa7ff; --accent-ink:#0d1420;
+  --accent-soft:#1b2a45; --ok:#63c793; --ok-soft:#143020; --bad:#ff8a80;
+  --bad-soft:#3a1b19; --warn:#f0bf5a; --warn-soft:#33280f; color-scheme:dark;
+}
+*{ box-sizing:border-box }
+body {
+  margin:0; font: 16px/1.55 var(--f-body); color: var(--ink); background: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px,transparent 1px),
+                    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* ── Sidebar ── */
+#side {
+  position:fixed; top:0; left:0; bottom:0; width:var(--side-w);
+  background:var(--card); border-right:1px solid var(--rule);
+  display:flex; flex-direction:column; overflow-y:auto; z-index:10;
+  transition:transform .25s;
+}
+.brand {
+  padding:20px 20px 16px; border-bottom:1px solid var(--rule); flex:0 0 auto;
+}
+.brand-name {
+  font: 800 16px/1.1 var(--f-display); font-stretch:85%; letter-spacing:-.01em;
+}
+.brand-sub {
+  font: 500 12px/1.4 var(--f-mono); color:var(--muted); margin-top:4px; display:block;
+}
+.sidenav { padding:12px 0; flex:1; }
+.nav-section { margin-bottom:8px; }
+.nav-sep-label {
+  font: 600 10px/1 var(--f-mono); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--muted); padding:10px 20px 4px; display:block;
+}
+.nav-item {
+  display:flex; align-items:center; gap:8px; position:relative;
+  padding:8px 20px 8px 20px; font-size:14px; font-weight:500; color:var(--ink);
+  border:0; background:none; width:100%; text-align:left; cursor:pointer;
+  transition:background .12s; text-decoration:none;
+}
+.nav-item:hover { background:var(--paper); }
+.nav-item.active { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+.nav-item.active::before {
+  content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
+  background:var(--accent); border-radius:0 2px 2px 0;
+}
+.nav-item.locked { opacity:.45; cursor:not-allowed; }
+.nbadge {
+  margin-left:auto; font: 700 9px/1 var(--f-mono); letter-spacing:.05em;
+  text-transform:uppercase; padding:2px 6px; border-radius:999px; flex:0 0 auto;
+}
+.nb-done  { background:var(--ok-soft);   color:var(--ok); }
+.nb-aktif { background:var(--warn-soft);  color:var(--warn); }
+.nb-lock  { background:var(--rule);       color:var(--muted); }
+
+.side-footer {
+  padding:12px 20px; border-top:1px solid var(--rule); flex:0 0 auto;
+}
+.side-footer button {
+  font:600 12px/1 var(--f-mono); background:none; border:1px solid var(--rule);
+  color:var(--muted); padding:5px 10px; border-radius:6px; cursor:pointer;
+}
+.side-footer button:hover { color:var(--ink); border-color:var(--muted); }
+
+/* ── Main ── */
+#main { margin-left:var(--side-w); padding:32px 36px 80px; min-height:100vh; }
+
+/* ── Period Banner ── */
+.period-block { margin-bottom:40px; }
+.period-header {
+  background:var(--card); border:1px solid var(--rule); border-radius:var(--r);
+  padding:20px 24px 20px; margin-bottom:20px;
+  display:flex; align-items:flex-start; gap:20px;
+}
+.ph-left { flex:1; min-width:0; }
+.ph-eyebrow {
+  font: 600 11px/1 var(--f-mono); letter-spacing:.08em; text-transform:uppercase;
+  color:var(--accent); margin-bottom:5px;
+}
+.ph-title { font: 800 22px/1.1 var(--f-display); font-stretch:85%; margin:0 0 4px; }
+.ph-desc { margin:0; font-size:14px; color:var(--muted); }
+.ph-right { flex:0 0 auto; text-align:right; }
+.ph-cd { font: 800 44px/1 var(--f-display); letter-spacing:-.02em; }
+.ph-cd-label { font: 600 10px/1 var(--f-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--muted); }
+.ph-cd.red  { color:var(--bad); }
+.ph-cd.ok   { color:var(--ok); font-size:32px; }
+.ph-cd.warn { color:var(--warn); }
+
+.period-actions { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px; }
+
+/* ── Course Grid ── */
+.cgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(290px,1fr)); gap:14px; }
+
+/* ── Course Card ── */
+.ccard {
+  background:var(--card); border:1px solid var(--rule); border-radius:var(--r);
+  padding:18px 18px 16px; display:flex; flex-direction:column; gap:9px;
+  transition:box-shadow .18s, transform .18s;
+}
+.ccard:hover { box-shadow:0 4px 20px rgba(0,0,0,.09); transform:translateY(-2px); }
+.cc-top { display:flex; align-items:center; gap:7px; }
+.cc-dot { width:9px; height:9px; border-radius:50%; flex:0 0 auto; }
+.cc-badge {
+  font: 700 9px/1 var(--f-mono); letter-spacing:.06em; text-transform:uppercase;
+  padding:2px 7px; border-radius:4px; flex:0 0 auto;
+}
+.cb-uts  { background:var(--accent-soft); color:var(--accent); }
+.cb-uas  { background:var(--warn-soft);   color:var(--warn); }
+.cb-done { background:var(--ok-soft);     color:var(--ok); }
+.cc-code { font: 500 11px/1 var(--f-mono); color:var(--muted); }
+.cc-name { font: 700 15px/1.2 var(--f-display); font-stretch:85%; margin:0; }
+.cc-instructor { font-size:13px; color:var(--muted); }
+.cc-exam {
+  background:var(--paper); border-radius:7px; padding:9px 11px;
+  font-size:14px;
+}
+.cc-exam strong { display:block; font-weight:600; margin-bottom:1px; }
+.cc-exam .place { color:var(--muted); font-size:13px; }
+.cc-chips { display:flex; flex-wrap:wrap; gap:5px; }
+.cc-chip {
+  font: 600 11px/1 var(--f-mono); border:1px solid var(--rule);
+  background:var(--paper); color:var(--muted); padding:3px 8px; border-radius:5px;
+}
+.cc-countdown {
+  font-size:14px; font-weight:700; display:flex; align-items:center; gap:5px;
+}
+.cc-countdown.urgent { color:var(--bad); }
+.cc-countdown.soon   { color:var(--warn); }
+.cc-countdown.done   { color:var(--ok); }
+.cc-btn {
+  margin-top:4px; padding:9px 16px; background:var(--accent); color:var(--accent-ink);
+  border:0; border-radius:var(--r); font: 700 13px/1 var(--f-body); cursor:pointer;
+  transition:opacity .15s; width:100%;
+}
+.cc-btn:hover { opacity:.85; }
+.cc-btn.ghost {
+  background:var(--paper); color:var(--ink); border:1px solid var(--rule);
+}
+
+/* ── Viewer Overlay ── */
+#viewer {
+  position:fixed; inset:0; z-index:100;
+  display:flex; flex-direction:column; background:var(--paper);
+}
+#viewer[hidden] { display:none !important; }
+#vbar {
+  display:flex; align-items:center; gap:10px; padding:8px 14px;
+  background:var(--card); border-bottom:1px solid var(--rule); flex:0 0 auto;
+}
+#vback {
+  font:700 13px/1 var(--f-body); background:none; border:1px solid var(--rule);
+  color:var(--ink); padding:6px 12px; border-radius:7px; cursor:pointer;
+  display:flex; align-items:center; gap:5px; white-space:nowrap;
+}
+#vback:hover { background:var(--paper); }
+#vtitle { font:700 14px/1.2 var(--f-display); font-stretch:85%; flex:1; }
+#vnewtab {
+  font:600 12px/1 var(--f-mono); background:none; border:1px solid var(--rule);
+  color:var(--muted); padding:5px 10px; border-radius:6px; cursor:pointer; white-space:nowrap;
+}
+#vnewtab:hover { color:var(--ink); }
+#vframe { flex:1; border:0; width:100%; }
+
+/* ── Mobile FAB ── */
+#menu-fab {
+  position:fixed; bottom:20px; right:20px; width:48px; height:48px;
+  border-radius:50%; background:var(--accent); color:var(--accent-ink); border:0;
+  font-size:18px; cursor:pointer; display:none; align-items:center; justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.22); z-index:20;
+}
+#overlay {
+  display:none; position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:9;
+}
+
+@media (max-width:800px) {
+  :root { --side-w:0px; }
+  #side { transform:translateX(-248px); width:248px; box-shadow:4px 0 20px rgba(0,0,0,.14); }
+  #side.open { transform:translateX(0); }
+  #main { margin-left:0; padding:16px 16px 72px; }
+  #menu-fab { display:flex; }
+  .period-header { flex-direction:column; }
+  .ph-right { align-self:flex-start; }
+}
+
+/* ── Dark mode toggle ── */
+.theme-btn {
+  font:600 11px/1 var(--f-mono); background:none; border:1px solid var(--rule);
+  color:var(--muted); padding:5px 10px; border-radius:6px; cursor:pointer;
+  width:100%; text-align:left;
+}
+.theme-btn:hover { color:var(--ink); border-color:var(--muted); }
+</style>
+</head>
+<body>
+
+<div id="overlay" onclick="closeSide()"></div>
+<button id="menu-fab" onclick="toggleSide()" aria-label="Menu">☰</button>
+
+<aside id="side">
+  <div class="brand">
+    <div class="brand-name">Ruang Belajar</div>
+    <span class="brand-sub">MTI UGM · Kelas PLN · Angkatan 2026</span>
+  </div>
+  <nav class="sidenav" id="sidenav"></nav>
+  <div class="side-footer">
+    <button class="theme-btn" onclick="toggleTheme()">🌙 Ganti tema</button>
+  </div>
+</aside>
+
+<main id="main">
+  <div id="content"></div>
+</main>
+
+<div id="viewer" hidden role="dialog" aria-modal="true">
+  <div id="vbar">
+    <button id="vback" onclick="closeViewer()">← Kembali</button>
+    <span id="vtitle"></span>
+    <button id="vnewtab" onclick="openNewTab()">↗ Tab baru</button>
+  </div>
+  <iframe id="vframe" src="" title="Aplikasi belajar"></iframe>
+</div>
+
+<script>
+/* ================================================================
+   DATA — tambah/edit periode dan course di sini
+   ================================================================ */
+const DATA = [
+  {
+    id: "uts-s1",
+    smt: "Semester 1",
+    label: "UTS Semester 1",
+    status: "done", // "done" | "active" | "lock"
+    file: "out_index.htm",
+    courses: [
+      {
+        name: "Metode Penyelesaian Masalah dan Pemodelan",
+        code: "TIF256104",
+        instructor: "Dr. Indriana Hidayah, M.Sc.",
+        color: "#1f5fbf",
+        exam: { ts: 1791957600000, label: "Rabu, 14 Okt 2026", time: "10.00–12.00" },
+        place: "Ruang S110 (eLOK + SEB)",
+        format: "20 soal PG, closed book",
+      },
+      {
+        name: "Metodologi, Etika Penelitian dan Proposal Tesis",
+        code: "TIF266101",
+        instructor: "Dr. Warsun Najib",
+        color: "#7c3aed",
+        exam: { ts: 1792033200000, label: "Kamis, 15 Okt 2026", time: "10.00–12.00" },
+        place: "Ruang S110",
+        format: "Critical reading + kuis PG",
+      },
+      {
+        name: "Perspektif tentang Informasi",
+        code: "TIF226101",
+        instructor: "Dr. Warsun Najib",
+        color: "#0d9488",
+        exam: { ts: 1792044000000, label: "Kamis, 15 Okt 2026", time: "13.00–15.00" },
+        place: "Ruang S110",
+        format: "Esai 4 soal, open book",
+      },
+      {
+        name: "Statistika Lanjut",
+        code: "TIF226102",
+        instructor: "Prof. Hanung · Dr. Dony Ariananda",
+        color: "#b45309",
+        exam: { ts: 1792130400000, label: "Jumat, 16 Okt 2026", time: "13.00–15.00" },
+        place: "Ruang S110",
+        format: "Esai hitungan, semi open",
+      },
+    ]
+  },
+  {
+    id: "uas-s1",
+    smt: "Semester 1",
+    label: "UAS Semester 1",
+    status: "active",
+    courses: [
+      {
+        name: "Perspektif tentang Informasi",
+        code: "TIF226101",
+        instructor: "Dr. Warsun Najib",
+        color: "#0d9488",
+        exam: { ts: new Date("2026-12-15T13:00:00+07:00").getTime(), label: "Selasa, 15 Des 2026", time: "13.00–15.00" },
+        place: "Ruang E6 Lantai 3",
+        format: "Esai open book",
+        file: "respektif.html",
+      },
+      {
+        name: "Metode Penyelesaian Masalah dan Pemodelan",
+        code: "TIF256104",
+        instructor: "Dr. Indriana Hidayah, M.Sc.",
+        color: "#1f5fbf",
+        exam: { ts: new Date("2026-12-16T10:00:00+07:00").getTime(), label: "Rabu, 16 Des 2026", time: "10.00–12.00" },
+        place: "Ruang S110 (eLOK + SEB)",
+        format: "Closed book",
+        file: "Metode Penyelesaian Masalah.html",
+      },
+      {
+        name: "Statistika Lanjut",
+        code: "TIF226102",
+        instructor: "Dr. Syukron Abu Ishaq Alfarozi, Ph.D.",
+        color: "#b45309",
+        exam: { ts: new Date("2026-12-17T13:00:00+07:00").getTime(), label: "Kamis, 17 Des 2026", time: "13.00–15.00" },
+        place: "Ruang E6 S304",
+        format: "Esai hitungan, 1 lembar A4",
+        file: "statistik.html",
+      },
+      {
+        name: "Komputer dan Masyarakat",
+        code: "TIF226103",
+        instructor: "Dr. Ir. Rudy Hartanto, M.T.",
+        color: "#059669",
+        exam: { ts: new Date("2026-12-17T07:30:00+07:00").getTime(), label: "Kamis, 17 Des 2026", time: "07.30–09.30" },
+        place: "Ruang E6 S304",
+        format: "Closed book",
+        file: "komputer dan masyarakat.html",
+      },
+    ]
+  },
+  /* ── Tambah periode baru di sini ──────────────────────────────
+  {
+    id: "uts-s2",
+    smt: "Semester 2",
+    label: "UTS Semester 2",
+    status: "lock",
+    courses: [
+      { name: "Nama Matkul", code: "TIFXXXXXX", instructor: "...", color: "#1f5fbf",
+        exam: { ts: 0, label: "Tanggal", time: "00.00–00.00" },
+        place: "...", format: "...", file: "nama-file.html" },
+    ]
+  },
+  ─────────────────────────────────────────────────────────────── */
+];
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+function cdiff(ts) {
+  const ms = ts - Date.now();
+  if (ms <= 0) return null;
+  const d = Math.floor(ms / 86400000);
+  const h = Math.floor((ms % 86400000) / 3600000);
+  const m = Math.floor((ms % 3600000) / 60000);
+  return { d, h, m };
+}
+
+function cdHtml(ts) {
+  const c = cdiff(ts);
+  if (!c) return { html: '<span class="cc-countdown done">✓ Selesai</span>', level: "done" };
+  if (c.d === 0) return { html: `<span class="cc-countdown urgent">🔴 Hari ini — ${c.h} jam ${c.m} menit lagi!</span>`, level: "urgent" };
+  if (c.d === 1) return { html: `<span class="cc-countdown urgent">🔴 Besok — ${c.h} jam ${c.m} menit lagi</span>`, level: "urgent" };
+  if (c.d <= 3) return { html: `<span class="cc-countdown soon">🟡 ${c.d} hari lagi</span>`, level: "soon" };
+  return { html: `<span class="cc-countdown">${c.d} hari lagi</span>`, level: "normal" };
+}
+
+function esc(s) {
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#x27;");
+}
+
+/* ================================================================
+   RENDER SIDEBAR
+   ================================================================ */
+function renderSideNav() {
+  const smts = [...new Set(DATA.map(p => p.smt))];
+  let h = "";
+  smts.forEach(smt => {
+    h += `<div class="nav-section">`;
+    h += `<span class="nav-sep-label">${esc(smt)}</span>`;
+    DATA.filter(p => p.smt === smt).forEach(p => {
+      const badge = p.status === "done"  ? '<span class="nbadge nb-done">Selesai</span>'
+                  : p.status === "active"? '<span class="nbadge nb-aktif">Aktif</span>'
+                  :                        '<span class="nbadge nb-lock">Segera</span>';
+      const locked = p.status === "lock" ? " locked" : "";
+      h += `<button class="nav-item${locked}" onclick="gotoSection('${p.id}')">${esc(p.label)}${badge}</button>`;
+    });
+    h += `</div>`;
+  });
+  h += `<div class="nav-section">`;
+  h += `<span class="nav-sep-label">Semester 2</span>`;
+  h += `<button class="nav-item locked">UTS Semester 2 <span class="nbadge nb-lock">Segera</span></button>`;
+  h += `<button class="nav-item locked">UAS Semester 2 <span class="nbadge nb-lock">Segera</span></button>`;
+  h += `</div>`;
+  document.getElementById("sidenav").innerHTML = h;
+}
+
+/* ================================================================
+   RENDER CONTENT
+   ================================================================ */
+function renderContent() {
+  let h = "";
+  DATA.forEach((p, pi) => {
+    const isDone   = p.status === "done";
+    const isActive = p.status === "active";
+    const isLock   = p.status === "lock";
+
+    // Find nearest upcoming exam
+    let nearest = null, nearestMs = Infinity;
+    p.courses.forEach(c => {
+      const diff = c.exam.ts - Date.now();
+      if (diff > 0 && diff < nearestMs) { nearestMs = diff; nearest = c; }
+    });
+    const nearestCd = nearest ? cdiff(nearest.exam.ts) : null;
+
+    h += `<div class="period-block" id="${p.id}">`;
+
+    /* Banner */
+    h += `<div class="period-header">`;
+    h += `<div class="ph-left">`;
+    h += `<div class="ph-eyebrow">${esc(p.label)}</div>`;
+    if (isDone) {
+      h += `<h2 class="ph-title">${esc(p.label)}</h2>`;
+      h += `<p class="ph-desc">Semua ujian telah selesai. Materi tersedia sebagai referensi.</p>`;
+    } else if (isActive && nearest) {
+      h += `<h2 class="ph-title">Ujian Akhir Semester — ${esc(p.smt)}</h2>`;
+      h += `<p class="ph-desc">Ujian terdekat: <b>${esc(nearest.name)}</b>, ${esc(nearest.exam.label)} pukul ${esc(nearest.exam.time)}</p>`;
+    } else {
+      h += `<h2 class="ph-title">${esc(p.label)}</h2>`;
+      h += `<p class="ph-desc">Belum dimulai. Tambahkan file course untuk mengaktifkan periode ini.</p>`;
+    }
+    h += `</div>`;
+
+    if (isDone) {
+      h += `<div class="ph-right"><div class="ph-cd ok">✓</div><div class="ph-cd-label">Semua selesai</div></div>`;
+    } else if (isActive && nearestCd) {
+      const cls = nearestCd.d === 0 ? "red" : nearestCd.d <= 3 ? "warn" : "";
+      h += `<div class="ph-right">`;
+      h += `<div class="ph-cd ${cls}" id="banner-cd-${p.id}">${nearestCd.d}</div>`;
+      h += `<div class="ph-cd-label">hari menuju ujian</div>`;
+      h += `</div>`;
+    }
+    h += `</div>`; /* /period-header */
+
+    /* Quick action for UTS done period */
+    if (isDone && p.file) {
+      h += `<div class="period-actions">`;
+      h += `<button class="cc-btn" style="width:auto;padding:9px 20px" onclick="openViewer('${esc(p.file)}','${esc(p.label)} — Semua Materi UTS')">Buka Aplikasi UTS (4 Matkul) →</button>`;
+      h += `</div>`;
+    }
+
+    /* Cards */
+    h += `<div class="cgrid">`;
+    p.courses.forEach(c => {
+      const cd = cdHtml(c.exam.ts);
+      const badgeCls = isDone ? "cb-done" : "cb-uas";
+      const badgeLbl = isDone ? "UTS · Selesai" : "UAS";
+      const hasFile  = !isDone && c.file;
+      const fileAttr = c.file ? esc(c.file) : "";
+
+      h += `<div class="ccard">`;
+      h += `<div class="cc-top">
+        <div class="cc-dot" style="background:${c.color}"></div>
+        <span class="cc-badge ${badgeCls}">${badgeLbl}</span>
+        <span class="cc-code">${esc(c.code)}</span>
+      </div>`;
+      h += `<h3 class="cc-name">${esc(c.name)}</h3>`;
+      h += `<div class="cc-instructor">${esc(c.instructor)}</div>`;
+      h += `<div class="cc-exam">
+        <strong>${esc(c.exam.label)} · ${esc(c.exam.time)}</strong>
+        <span class="place">${esc(c.place)}</span>
+      </div>`;
+      h += `<div class="cc-chips"><span class="cc-chip">${esc(c.format)}</span></div>`;
+      if (!isDone) {
+        h += `<div id="ccd-${c.code.replace(/\W/g,"_")}">${cd.html}</div>`;
+      }
+      if (hasFile) {
+        h += `<button class="cc-btn" onclick="openViewer('${fileAttr}','${esc(c.name)}')">Buka Materi UAS →</button>`;
+      } else if (isDone) {
+        h += `<button class="cc-btn ghost" onclick="openViewer('${esc(p.file)}','${esc(p.label)} — Semua Materi UTS')">Lihat Materi UTS</button>`;
+      }
+      h += `</div>`; /* /ccard */
+    });
+    h += `</div>`; /* /cgrid */
+
+    if (pi < DATA.length - 1) h += `<hr style="margin:36px 0 32px;border:0;border-top:1px solid var(--rule)">`;
+    h += `</div>`; /* /period-block */
+  });
+
+  document.getElementById("content").innerHTML = h;
+}
+
+/* ================================================================
+   VIEWER
+   ================================================================ */
+let _currentFile = "";
+
+function openViewer(file, title) {
+  _currentFile = file;
+  document.getElementById("vtitle").textContent = title;
+  document.getElementById("vframe").src = file;
+  document.getElementById("viewer").hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeViewer() {
+  document.getElementById("viewer").hidden = true;
+  document.getElementById("vframe").src = "";
+  document.body.style.overflow = "";
+  _currentFile = "";
+}
+
+function openNewTab() {
+  if (_currentFile) window.open(_currentFile, "_blank");
+}
+
+/* ================================================================
+   NAVIGATION & SCROLL
+   ================================================================ */
+function gotoSection(id) {
+  const el = document.getElementById(id);
+  if (el) {
+    const y = el.getBoundingClientRect().top + window.scrollY - 24;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  }
+  if (window.innerWidth <= 800) closeSide();
+}
+
+function toggleSide() {
+  document.getElementById("side").classList.toggle("open");
+  document.getElementById("overlay").style.display =
+    document.getElementById("side").classList.contains("open") ? "block" : "none";
+}
+
+function closeSide() {
+  document.getElementById("side").classList.remove("open");
+  document.getElementById("overlay").style.display = "none";
+}
+
+function updateActiveNav() {
+  const offset = 60;
+  let activeId = null;
+  DATA.forEach(p => {
+    const el = document.getElementById(p.id);
+    if (el && el.getBoundingClientRect().top <= offset) activeId = p.id;
+  });
+  document.querySelectorAll(".nav-item[onclick]").forEach(b => {
+    const id = (b.getAttribute("onclick") || "").match(/'([^']+)'/)?.[1];
+    b.classList.toggle("active", id === activeId);
+  });
+}
+
+window.addEventListener("scroll", updateActiveNav, { passive: true });
+window.addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(); });
+
+/* ================================================================
+   COUNTDOWN LIVE UPDATE
+   ================================================================ */
+function updateCountdowns() {
+  DATA.forEach(p => {
+    if (p.status !== "active") return;
+    let nearest = null, nearestMs = Infinity;
+    p.courses.forEach(c => {
+      const diff = c.exam.ts - Date.now();
+      if (diff > 0 && diff < nearestMs) { nearestMs = diff; nearest = c; }
+    });
+    if (nearest) {
+      const cd = cdiff(nearest.exam.ts);
+      const el = document.getElementById("banner-cd-" + p.id);
+      if (el && cd) el.textContent = cd.d;
+    }
+    p.courses.forEach(c => {
+      const el = document.getElementById("ccd-" + c.code.replace(/\W/g, "_"));
+      if (el) el.innerHTML = cdHtml(c.exam.ts).html;
+    });
+  });
+}
+setInterval(updateCountdowns, 60000);
+
+/* ================================================================
+   THEME
+   ================================================================ */
+function toggleTheme() {
+  const cur = document.documentElement.dataset.theme;
+  const next = cur === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("rb-theme", next); } catch(e) {}
+}
+try {
+  const t = localStorage.getItem("rb-theme");
+  if (t === "dark" || t === "light") document.documentElement.dataset.theme = t;
+} catch(e) {}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+renderSideNav();
+renderContent();
+updateActiveNav();
+</script>
+</body>
+</html>
