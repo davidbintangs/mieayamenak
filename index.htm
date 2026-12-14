@@ -362,36 +362,6 @@ body {
 /* Hr divider */
 .section-divider { border: 0; border-top: 1px solid var(--rule); margin: 36px 0 28px; }
 
-/* ═══════════════════════════════════════════
-   TICKER BERJALAN
-═══════════════════════════════════════════ */
-.ticker-wrap {
-  background: #1e293b; overflow: hidden; padding: 9px 0;
-  display: flex; align-items: center; gap: 0;
-  border-bottom: 2px solid #f59e0b;
-}
-.ticker-label {
-  flex-shrink: 0; background: #f59e0b; color: #1e293b;
-  font: 700 10px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase;
-  padding: 4px 12px; white-space: nowrap; margin-right: 16px;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%);
-}
-.ticker-track { flex: 1; overflow: hidden; }
-.ticker-inner {
-  display: flex; gap: 0; white-space: nowrap;
-  animation: ticker-scroll 55s linear infinite;
-}
-.ticker-inner:hover { animation-play-state: paused; }
-.ticker-item {
-  font: 500 12px/1 var(--f-mono); color: #94a3b8;
-  padding: 0 32px; letter-spacing: .02em; white-space: nowrap;
-}
-.ticker-item::before { content: "✦ "; color: #f59e0b; font-size: 10px; }
-@keyframes ticker-scroll {
-  from { transform: translateX(0); }
-  to   { transform: translateX(-50%); }
-}
-[data-theme="dark"] .ticker-wrap { background: #0d1520; border-color: #f59e0b; }
 
 /* ═══════════════════════════════════════════
    HERO BAND + FUN ELEMENTS
@@ -475,14 +445,7 @@ body {
       </div>
     </div>
 
-    <!-- Ticker demotivasi -->
-    <div class="ticker-wrap">
-      <div class="ticker-track">
-        <div class="ticker-inner" id="ticker-inner"></div>
-      </div>
-    </div>
-
-    <!-- Stats — floats up over hero -->
+    <!-- Stats -->
     <div class="stats-wrap">
       <div class="stats-row" id="stats-row"></div>
     </div>
@@ -642,31 +605,6 @@ const GREETINGS = [
 ];
 const MASCOTS = ["🍜","📚","🧠","☕","⚡","🚀","🎯","💡"];
 
-const TICKERS = [
-  "tenang aja, ini cuma dunia",
-  "kelas PLN beda kok, nilainya lebih mudah... katanya",
-  "IP 3.0 juga tetap S2 loh",
-  "yang penting lulus, ngerti-nya opsional",
-  "dosen juga manusia, pasti ada rasa kasihan",
-  "kuliah sambil kerja itu pilihan. pilihan yang dipertanyakan",
-  "open book bukan berarti mudah — tanya yang udah ujian",
-  "kalau nilai jelek, salahin sinyal Teams-nya",
-  "semua orang bingung kok, kamu nggak sendiri",
-  "toh nanti juga dilulusin... semoga",
-  "minimal hadir, maksimal hidup",
-  "S2 PLN: masuk susah, lulus... semoga lebih mudah",
-  "belajar itu investasi jangka panjang. yang penting besok lulus dulu",
-  "dosen udah tau kita kerja, pasti ada toleransi. mungkin",
-  "ujian sebentar lagi, tapi kamu udah buka ini — itu udah langkah pertama",
-];
-
-function initTicker() {
-  const inner = document.getElementById("ticker-inner");
-  if (!inner) return;
-  // duplicate list for seamless loop
-  const all = [...TICKERS, ...TICKERS];
-  inner.innerHTML = all.map(t => `<span class="ticker-item">${t}</span>`).join("");
-}
 
 function initHero() {
   const idx = Math.floor(Math.random() * GREETINGS.length);
@@ -998,7 +936,6 @@ document.addEventListener("DOMContentLoaded", function() {
    INIT
 ================================================================ */
 function init() {
-  initTicker();
   initHero();
   renderSidebar();
   renderAlertBar();
