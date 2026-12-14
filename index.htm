@@ -12,8 +12,8 @@
    DESIGN TOKENS
 ═══════════════════════════════════════════ */
 :root {
-  /* Sidebar (always dark) */
-  --sb-bg: #1a2332; --sb-hover: #243044; --sb-active: #2d3f58;
+  /* Sidebar */
+  --sb-bg: #1e2d42; --sb-hover: #273d56; --sb-active: #304d6e;
   --sb-txt: #c8d6e8; --sb-txt-muted: #6b82a0; --sb-accent: #38bdf8;
   --sb-w: 260px;
 
@@ -29,6 +29,7 @@
   color-scheme: light;
 }
 [data-theme="dark"] {
+  --sb-bg: #111c2b; --sb-hover: #1a2d44; --sb-active: #22395a;
   --paper: #0d1520; --card: #172030; --ink: #e2eaf3; --muted: #8a9bb0;
   --rule: #243044; --accent: #38bdf8; --accent-soft: #0f2d4a;
   --ok: #34d073; --ok-soft: #0a2d1a; --bad: #f87171; --bad-soft: #3b1414;
@@ -114,7 +115,7 @@ body {
   font: 700 11px/1 var(--f-mono); letter-spacing: .04em; cursor: pointer; white-space: nowrap;
 }
 .alert-pill:hover { background: rgba(255,255,255,.35); }
-#main { flex: 1; padding: 28px 32px 80px; max-width: 1120px; }
+#main { flex: 1; padding: 28px 32px 80px; max-width: 1120px; margin: 0 auto; width: 100%; }
 .page-title { font: 800 28px/1.1 var(--f-display); font-stretch: 85%; letter-spacing: -.02em; margin: 0 0 4px; }
 .page-sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
 
@@ -322,6 +323,48 @@ body {
 
 /* Hr divider */
 .section-divider { border: 0; border-top: 1px solid var(--rule); margin: 36px 0 28px; }
+
+/* ═══════════════════════════════════════════
+   HERO BAND + FUN ELEMENTS
+═══════════════════════════════════════════ */
+.hero-band {
+  display: flex; align-items: center; gap: 16px; margin-bottom: 24px;
+}
+.hero-mascot {
+  font-size: 48px; line-height: 1; flex-shrink: 0;
+  animation: mascot-bounce 3s ease-in-out infinite;
+  cursor: default; user-select: none;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,.12));
+}
+@keyframes mascot-bounce {
+  0%,100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-6px) rotate(-4deg); }
+  75%      { transform: translateY(-3px) rotate(3deg); }
+}
+.hero-mascot:hover { animation: mascot-spin 0.4s ease; }
+@keyframes mascot-spin {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(20deg) scale(1.3); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+/* Fun tooltip on mascot hover */
+.hero-mascot-wrap { position: relative; display: inline-block; }
+
+/* Wiggle badge on stat cards */
+.stat-card:hover .stat-num { transform: scale(1.06); transition: transform .15s; }
+
+/* Sparkle effect on course cards */
+.cc:hover .cc-stripe { animation: stripe-glow .4s ease; }
+@keyframes stripe-glow {
+  0%,100% { opacity: 1; } 50% { opacity: 0.5; height: 8px; }
+}
+
+/* Fun "ujian dekat!" badge */
+.exam-fire { display: inline-block; animation: fire-shake .5s ease infinite alternate; }
+@keyframes fire-shake {
+  from { transform: rotate(-5deg); } to { transform: rotate(5deg); }
+}
 </style>
 </head>
 <body>
@@ -352,8 +395,13 @@ body {
   </div>
 
   <div id="main">
-    <h1 class="page-title">Selamat belajar, semangat UAS! 💪</h1>
-    <p class="page-sub">MTI UGM Kelas PLN · Angkatan 2026 · Semester 1</p>
+    <div class="hero-band">
+      <span class="hero-mascot" id="hero-mascot">🍜</span>
+      <div>
+        <h1 class="page-title" id="hero-greeting"></h1>
+        <p class="page-sub">MTI UGM Kelas PLN · Angkatan 2026 · Semester 1</p>
+      </div>
+    </div>
 
     <!-- Stats -->
     <div class="stats-row" id="stats-row"></div>
@@ -486,6 +534,33 @@ const UTS_COURSES = [
   { name: "Metodologi, Etika Penelitian dan Proposal Tesis", code: "TIF266101", color: "#7c3aed",
     examLabel: "Okt 2026", ts: 1792033200000 }
 ];
+
+/* ================================================================
+   FUN STUFF
+================================================================ */
+const GREETINGS = [
+  "Yuk belajar, nanti makan mie ayam! 🍜",
+  "Semangat UAS! Kamu pasti bisa! 💪",
+  "Buka buku dulu, rebahan nanti! 📚",
+  "Deadline itu motivasi terkuat! ⚡",
+  "Tidur setelah UAS selesai! 😴",
+  "Gas belajar! Kopi udah siap? ☕",
+  "Masa depan cerah dimulai dari sini! 🌟",
+  "Skuy, materi nunggu dihabisin! 🚀",
+];
+const MASCOTS = ["🍜","📚","🧠","☕","⚡","🚀","🎯","💡"];
+
+function initHero() {
+  const idx = Math.floor(Math.random() * GREETINGS.length);
+  document.getElementById("hero-greeting").textContent = GREETINGS[idx];
+  const mascot = document.getElementById("hero-mascot");
+  let mi = 0;
+  mascot.addEventListener("click", function() {
+    mi = (mi + 1) % MASCOTS.length;
+    mascot.textContent = MASCOTS[mi];
+  });
+  mascot.title = "Klik untuk ganti!";
+}
 
 /* ================================================================
    HELPERS
@@ -742,10 +817,14 @@ function scrollToEl(id) {
 /* ================================================================
    THEME
 ================================================================ */
+function updateThemeBtn() {
+  const dark = document.documentElement.dataset.theme === "dark";
+  document.getElementById("theme-btn").textContent = dark ? "☀ Mode terang" : "🌙 Mode gelap";
+}
 function toggleTheme() {
   const dark = document.documentElement.dataset.theme !== "dark";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  document.getElementById("theme-btn").textContent = dark ? "☀ Mode terang" : "🌙 Mode gelap";
+  updateThemeBtn();
   try { localStorage.setItem("rb26-theme", dark ? "dark" : "light"); } catch(e) {}
 }
 (function() {
@@ -753,12 +832,9 @@ function toggleTheme() {
     const t = localStorage.getItem("rb26-theme");
     if (t === "dark") {
       document.documentElement.dataset.theme = "dark";
-      document.addEventListener("DOMContentLoaded", () => {
-        const btn = document.getElementById("theme-btn");
-        if (btn) btn.textContent = "☀ Mode terang";
-      });
     }
   } catch(e) {}
+  document.addEventListener("DOMContentLoaded", updateThemeBtn);
 })();
 
 /* ================================================================
@@ -797,6 +873,7 @@ document.addEventListener("DOMContentLoaded", function() {
 /* ================================================================
    INIT
 ================================================================ */
+initHero();
 renderSidebar();
 renderAlertBar();
 renderStats();
