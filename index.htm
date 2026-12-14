@@ -115,22 +115,43 @@ body {
   font: 700 11px/1 var(--f-mono); letter-spacing: .04em; cursor: pointer; white-space: nowrap;
 }
 .alert-pill:hover { background: rgba(255,255,255,.35); }
-#main { flex: 1; padding: 28px 32px 80px; max-width: 1120px; margin: 0 auto; width: 100%; }
-.page-title { font: 800 28px/1.1 var(--f-display); font-stretch: 85%; letter-spacing: -.02em; margin: 0 0 4px; }
-.page-sub { color: var(--muted); font-size: 14px; margin: 0 0 24px; }
+#main { flex: 1; padding: 0 0 80px; max-width: 1120px; margin: 0 auto; width: 100%; }
+
+/* Hero banner */
+.hero-wrap {
+  background: linear-gradient(135deg, #1e2d42 0%, #1e3a5f 40%, #0d5c8a 100%);
+  padding: 36px 32px 32px; position: relative; overflow: hidden;
+}
+.hero-wrap::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 80% 50%, rgba(56,189,248,.18) 0%, transparent 60%),
+              radial-gradient(ellipse at 20% 80%, rgba(99,102,241,.15) 0%, transparent 50%);
+  pointer-events: none;
+}
+.page-title { font: 800 28px/1.1 var(--f-display); font-stretch: 85%; letter-spacing: -.02em; margin: 0 0 4px; color: #fff; }
+.page-sub { color: rgba(200,214,232,.75); font-size: 14px; margin: 0; }
+.hero-band { position: relative; z-index: 1; }
 
 /* Stats Row */
-.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 28px; }
+.stats-wrap { padding: 0 32px; transform: translateY(-20px); }
+.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .stat-card {
   background: var(--card); border: 1px solid var(--rule); border-radius: var(--r);
   padding: 18px 20px; display: flex; flex-direction: column; gap: 4px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.08);
 }
+.stat-card:nth-child(1) { border-top: 3px solid #f59e0b; }
+.stat-card:nth-child(2) { border-top: 3px solid #ef4444; }
+.stat-card:nth-child(3) { border-top: 3px solid #10b981; }
 .stat-label { font: 600 11px/1 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
 .stat-num { font: 800 36px/1 var(--f-display); letter-spacing: -.02em; }
-.stat-num.red  { color: var(--bad); }
-.stat-num.amber{ color: var(--warn); }
-.stat-num.green{ color: var(--ok); }
+.stat-num.red  { color: #ef4444; }
+.stat-num.amber{ color: #f59e0b; }
+.stat-num.green{ color: #10b981; }
 .stat-desc { font-size: 13px; color: var(--muted); }
+
+/* Main content padding after hero */
+.main-content { padding: 0 32px; }
 
 /* ═══════════════════════════════════════════
    EXAM TIMELINE
@@ -188,8 +209,8 @@ body {
   overflow: hidden; display: flex; flex-direction: column;
   transition: transform .18s, box-shadow .18s;
 }
-.cc:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,.1); }
-.cc-stripe { height: 5px; }
+.cc:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.13); }
+.cc-stripe { height: 7px; }
 .cc-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
 .cc-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .cc-code {
@@ -312,13 +333,21 @@ body {
   #sidebar.open { transform: translateX(0); }
   #content-wrap { margin-left: 0; }
   #mob-fab { display: flex; }
-  #main { padding: 16px 16px 72px; }
+  .hero-wrap { padding: 24px 16px 28px; }
+  .stats-wrap { padding: 0 12px; }
+  .main-content { padding: 0 12px; }
   .stats-row { grid-template-columns: 1fr 1fr; }
   #viewer { left: 0; }
 }
 @media (max-width: 520px) {
   .stats-row { grid-template-columns: 1fr; }
   .course-grid { grid-template-columns: 1fr; }
+}
+[data-theme="dark"] .hero-wrap {
+  background: linear-gradient(135deg, #0d1520 0%, #111c2b 40%, #0a2540 100%);
+}
+[data-theme="dark"] .stat-card {
+  box-shadow: 0 4px 16px rgba(0,0,0,.3);
 }
 
 /* Hr divider */
@@ -395,36 +424,43 @@ body {
   </div>
 
   <div id="main">
-    <div class="hero-band">
-      <span class="hero-mascot" id="hero-mascot">🍜</span>
-      <div>
-        <h1 class="page-title" id="hero-greeting"></h1>
-        <p class="page-sub">MTI UGM Kelas PLN · Angkatan 2026 · Semester 1</p>
+    <!-- Hero banner -->
+    <div class="hero-wrap">
+      <div class="hero-band">
+        <span class="hero-mascot" id="hero-mascot">🍜</span>
+        <div>
+          <h1 class="page-title" id="hero-greeting"></h1>
+          <p class="page-sub">MTI UGM Kelas PLN · Angkatan 2026 · Semester 1</p>
+        </div>
       </div>
     </div>
 
-    <!-- Stats -->
-    <div class="stats-row" id="stats-row"></div>
-
-    <!-- Exam Timeline -->
-    <div class="section-label">📅 Jadwal Ujian UAS</div>
-    <div class="timeline-wrap">
-      <div class="timeline" id="timeline"></div>
+    <!-- Stats — floats up over hero -->
+    <div class="stats-wrap">
+      <div class="stats-row" id="stats-row"></div>
     </div>
 
-    <!-- UAS courses -->
-    <div class="section-label">📚 Materi UAS</div>
-    <div class="course-grid" id="uas-grid"></div>
+    <div class="main-content">
+      <!-- Exam Timeline -->
+      <div class="section-label">📅 Jadwal Ujian UAS</div>
+      <div class="timeline-wrap">
+        <div class="timeline" id="timeline"></div>
+      </div>
 
-    <hr class="section-divider">
+      <!-- UAS courses -->
+      <div class="section-label">📚 Materi UAS</div>
+      <div class="course-grid" id="uas-grid"></div>
 
-    <!-- UTS done -->
-    <div class="uts-section-wrap">
-      <div class="section-label uts-label">✓ UTS Semester 1 — Selesai</div>
-      <div class="uts-grid" id="uts-grid"></div>
-      <button class="btn-secondary" onclick="openViewer('out_index.htm','Ruang Belajar UTS — Semua Mata Kuliah', '')">
-        Buka Aplikasi UTS (4 Matkul) →
-      </button>
+      <hr class="section-divider">
+
+      <!-- UTS done -->
+      <div class="uts-section-wrap">
+        <div class="section-label uts-label">✓ UTS Semester 1 — Selesai</div>
+        <div class="uts-grid" id="uts-grid"></div>
+        <button class="btn-secondary" onclick="openViewer('out_index.htm','Ruang Belajar UTS — Semua Mata Kuliah', '')">
+          Buka Aplikasi UTS (4 Matkul) →
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -696,7 +732,8 @@ function renderTimeline() {
       : cd.d === 1 ? { txt: "Besok", cls: "urgent" }
       : cd.d <= 3  ? { txt: `${cd.d} hari`, cls: "soon" }
       : { txt: `${cd.d} hari`, cls: "" };
-    const shortName = c.name.split(" ").slice(-2).join(" ");
+    const words = c.name.split(" ");
+    const shortName = words.length <= 3 ? c.name : words.slice(0,3).join(" ") + "…";
     h += `<div class="tl-item">
       <div class="tl-dot${done ? " done" : ""}" style="${dotStyle}">${c.code.slice(-3)}</div>
       <div class="tl-info">
