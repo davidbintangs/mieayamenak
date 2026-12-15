@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Ruang Belajar">
+<meta name="theme-color" content="#0f6fec">
 <title>Ruang Belajar — MTI UGM Kelas PLN 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -328,56 +333,115 @@ body {
 /* ═══════════════════════════════════════════
    MOBILE OVERLAY
 ═══════════════════════════════════════════ */
-#mob-overlay {
-  display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 40;
-}
+#mob-overlay { display: none; }
 
 /* ═══════════════════════════════════════════
-   MOBILE TOP BAR (Moodle-style)
+   MOBILE TOP BAR — frosted glass, sticky
 ═══════════════════════════════════════════ */
 #topbar {
-  display: none; height: 56px; padding: 0 12px;
-  background: var(--sb-bg); border-bottom: 1px solid var(--sb-border);
+  display: none; height: 56px; padding: 0 16px;
+  padding-top: env(safe-area-inset-top);
   align-items: center; justify-content: space-between; flex-shrink: 0;
   position: sticky; top: 0; z-index: 45;
+  background: rgba(241,245,249,.88);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid rgba(203,213,225,.7);
+}
+[data-theme="dark"] #topbar {
+  background: rgba(17,28,43,.88);
+  border-bottom-color: rgba(255,255,255,.07);
 }
 .topbar-brand { display: flex; align-items: center; gap: 10px; }
 .topbar-brand .tb-mark {
-  width: 32px; height: 32px; font-size: 12px; border-radius: 8px;
+  width: 32px; height: 32px; border-radius: 8px;
   background: linear-gradient(135deg, #38bdf8, #3b82f6);
   display: flex; align-items: center; justify-content: center;
   font: 800 12px/1 var(--f-display); color: #fff; flex-shrink: 0; font-stretch: 85%;
 }
-.topbar-brand span { font: 700 14px/1 var(--f-display); color: var(--sb-txt); font-stretch: 85%; }
-.topbar-actions { display: flex; align-items: center; gap: 4px; }
+.tb-name { display: block; font: 700 14px/1.1 var(--f-display); color: var(--sb-txt); font-stretch: 85%; }
+.tb-sub  { display: block; font: 500 10px/1 var(--f-mono); color: var(--sb-txt-muted); margin-top: 2px; letter-spacing: .03em; }
 .topbar-icon-btn {
-  width: 42px; height: 42px; border: 0; background: none; color: var(--sb-txt);
-  cursor: pointer; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-  font-size: 16px; transition: background .12s;
+  width: 40px; height: 40px; border: 0; background: none; color: var(--sb-txt);
+  cursor: pointer; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  font-size: 17px; transition: background .12s; -webkit-tap-highlight-color: transparent;
 }
-.topbar-icon-btn:hover, .topbar-icon-btn:active { background: var(--sb-hover); }
-.topbar-icon-btn svg { width: 22px; height: 22px; }
+.topbar-icon-btn:active { background: var(--sb-hover); }
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAVIGATION BAR
+═══════════════════════════════════════════ */
+#bottom-nav {
+  display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 46;
+  background: rgba(241,245,249,.92);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-top: 1px solid rgba(203,213,225,.7);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+[data-theme="dark"] #bottom-nav {
+  background: rgba(17,28,43,.92);
+  border-top-color: rgba(255,255,255,.07);
+}
+.bn-inner { display: grid; grid-template-columns: repeat(3,1fr); height: 56px; }
+.bn-tab {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+  border: 0; background: none; color: var(--sb-txt-muted); cursor: pointer; padding: 6px 4px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color .15s;
+  position: relative;
+}
+.bn-tab.active { color: var(--sb-accent); }
+.bn-tab.active::after {
+  content: ""; position: absolute; top: 0; left: 20%; right: 20%; height: 2.5px;
+  background: var(--sb-accent); border-radius: 0 0 3px 3px;
+}
+.bn-icon { width: 22px; height: 22px; flex-shrink: 0; }
+.bn-label { font: 700 9px/1 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; }
+
+/* ═══════════════════════════════════════════
+   TOUCH FEEDBACK
+═══════════════════════════════════════════ */
+button { -webkit-tap-highlight-color: transparent; }
+.btn-primary:active  { transform: scale(0.97); opacity: .88; transition: transform .08s, opacity .08s; }
+.btn-secondary:active{ transform: scale(0.97); opacity: .75; transition: transform .08s, opacity .08s; }
+.cc { -webkit-tap-highlight-color: transparent; }
+.tl-btn:active { transform: scale(0.96); }
 
 /* ═══════════════════════════════════════════
    RESPONSIVE
 ═══════════════════════════════════════════ */
 @media (max-width: 860px) {
-  #sidebar {
-    transform: translateX(calc(-1 * var(--sb-w)));
-    box-shadow: 4px 0 24px rgba(0,0,0,.3);
-  }
-  #sidebar.open { transform: translateX(0); }
+  #sidebar { display: none; } /* sidebar hidden on mobile, bottom-nav takes over */
   #content-wrap { margin-left: 0; }
   #topbar { display: flex; }
+  #bottom-nav { display: block; }
+
+  /* Content padding for bottom nav */
+  #main { padding-bottom: calc(56px + env(safe-area-inset-bottom) + 24px); }
+
   .hero-wrap { padding: 20px 16px 24px; }
   .stats-wrap { padding: 12px 12px 0; }
   .main-content { padding: 0 12px; }
-  .stats-row { grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-  .stat-card { padding: 14px 16px; }
-  .stat-num { font-size: 28px; }
+
+  /* Compact 3-col stats on mobile */
+  .stats-row { grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 20px; }
+  .stat-card { padding: 12px 10px; gap: 2px; }
+  .stat-num { font-size: 26px; }
+  .stat-desc { font-size: 11px; }
+
+  /* Bigger tap targets */
+  .btn-primary  { padding: 13px 16px; font-size: 14px; }
+  .btn-secondary{ padding: 12px 14px; }
+  .uts-open     { padding: 10px 14px; }
+
+  /* Rounded like native components */
+  .cc         { border-radius: 16px; }
+  .uts-card   { border-radius: 14px; }
+  .stat-card  { border-radius: 14px; }
+  .timeline-wrap { border-radius: 16px; padding: 16px; }
+
   #viewer { left: 0; }
   #vnewtab { display: none; }
-  .timeline-wrap { padding: 16px; }
   .section-label { font-size: 11px; }
 }
 @media (max-width: 600px) {
@@ -391,16 +455,17 @@ body {
   .tl-item:last-child { border-bottom: 0; }
   .tl-dot { flex-shrink: 0; margin-top: 2px; }
   .tl-info { text-align: left; flex: 1; }
-  .tl-btn { margin-top: 6px; }
+  .tl-btn { margin-top: 6px; width: 100%; }
 }
-@media (max-width: 520px) {
-  .stats-row { grid-template-columns: 1fr; }
+@media (max-width: 480px) {
+  .stats-row { grid-template-columns: repeat(3,1fr); }
   .course-grid { grid-template-columns: 1fr; }
-  .hero-mascot { font-size: 36px; }
-  .page-title { font-size: 22px; }
-  .hero-band { gap: 10px; margin-bottom: 16px; }
+  .hero-mascot { font-size: 38px; }
+  .page-title  { font-size: 20px; line-height: 1.2; }
+  .hero-band   { gap: 12px; margin-bottom: 14px; }
   #vbar { padding: 0 10px; gap: 8px; }
-  #vback { padding: 7px 10px; font-size: 11px; }
+  #vback { padding: 8px 12px; font-size: 12px; }
+  #vtitle { font-size: 13px; }
 }
 [data-theme="dark"] .hero-wrap {
   background: linear-gradient(135deg, #0d1520 0%, #111c2b 40%, #0a2540 100%);
@@ -481,16 +546,12 @@ body {
   <header id="topbar">
     <div class="topbar-brand">
       <div class="tb-mark">RB</div>
-      <span>Ruang Belajar</span>
+      <div>
+        <span class="tb-name">Ruang Belajar</span>
+        <span class="tb-sub">MTI UGM · PLN · 2026</span>
+      </div>
     </div>
-    <div class="topbar-actions">
-      <button class="topbar-icon-btn" onclick="toggleTheme()" id="topbar-theme-btn" aria-label="Ganti tema">🌙</button>
-      <button class="topbar-icon-btn" onclick="toggleSidebar()" aria-label="Buka menu">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-          <path d="M4 7h16M4 12h16M4 17h16"/>
-        </svg>
-      </button>
-    </div>
+    <button class="topbar-icon-btn" onclick="toggleTheme()" id="topbar-theme-btn" aria-label="Ganti tema">🌙</button>
   </header>
 
   <div id="alert-bar" hidden>
@@ -538,6 +599,24 @@ body {
       </div>
     </div>
   </div>
+
+  <!-- Bottom nav — hidden on desktop, shown on mobile -->
+  <nav id="bottom-nav" aria-label="Navigasi utama">
+    <div class="bn-inner">
+      <button class="bn-tab active" id="bn-home" onclick="bnNav('home')">
+        <svg class="bn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span class="bn-label">Beranda</span>
+      </button>
+      <button class="bn-tab" id="bn-uas" onclick="bnNav('uas')">
+        <svg class="bn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+        <span class="bn-label">UAS</span>
+      </button>
+      <button class="bn-tab" id="bn-uts" onclick="bnNav('uts')">
+        <svg class="bn-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        <span class="bn-label">Selesai</span>
+      </button>
+    </div>
+  </nav>
 </div>
 
 <!-- ═══ VIEWER ═══ -->
@@ -924,21 +1003,48 @@ function openNewTab() { if (_vFile) window.open(_vFile, "_blank"); }
 window.addEventListener("keydown", e => { if (e.key === "Escape") closeViewer(); });
 
 /* ================================================================
-   SIDEBAR + SCROLL
+   BOTTOM NAV
 ================================================================ */
-function toggleSidebar() {
-  const open = document.getElementById("sidebar").classList.toggle("open");
-  document.getElementById("mob-overlay").style.display = open ? "block" : "none";
+function bnNav(tab) {
+  document.querySelectorAll(".bn-tab").forEach(t => t.classList.remove("active"));
+  const btn = document.getElementById("bn-" + tab);
+  if (btn) btn.classList.add("active");
+  if (tab === "home") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    const id = tab === "uas" ? "uas-section" : "uts-section";
+    const el = document.getElementById(id);
+    if (el) {
+      const topOffset = 56 + 8; // topbar height + gap
+      window.scrollTo({ top: el.offsetTop - topOffset, behavior: "smooth" });
+    }
+  }
 }
-function closeSidebar() {
-  document.getElementById("sidebar").classList.remove("open");
-  document.getElementById("mob-overlay").style.display = "none";
+
+function updateBnActive() {
+  if (window.innerWidth > 860) return;
+  const uasSect = document.getElementById("uas-section");
+  const utsSect = document.getElementById("uts-section");
+  if (!uasSect || !utsSect) return;
+  const scrollY = window.scrollY + 70;
+  let tab = "home";
+  if (scrollY >= utsSect.offsetTop) tab = "uts";
+  else if (scrollY >= uasSect.offsetTop) tab = "uas";
+  document.querySelectorAll(".bn-tab").forEach(t => t.classList.remove("active"));
+  const el = document.getElementById("bn-" + tab);
+  if (el) el.classList.add("active");
 }
-function scrollTop() { window.scrollTo({ top: 0, behavior: "smooth" }); closeSidebar(); }
+window.addEventListener("scroll", updateBnActive, { passive: true });
+
+/* ================================================================
+   SIDEBAR + SCROLL (desktop only)
+================================================================ */
+function toggleSidebar() {}  // sidebar hidden on mobile, noop
+function closeSidebar() {}
+function scrollTop() { window.scrollTo({ top: 0, behavior: "smooth" }); }
 function scrollToEl(id) {
   const el = document.getElementById(id);
   if (el) { const y = el.getBoundingClientRect().top + window.scrollY - 20; window.scrollTo({ top: y, behavior: "smooth" }); }
-  closeSidebar();
 }
 
 /* ================================================================
