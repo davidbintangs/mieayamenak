@@ -190,12 +190,14 @@ body {
   gap: 10px;
 }
 .tl-dot {
-  width: 40px; height: 40px; border-radius: 50%; border: 3px solid var(--card);
+  width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--card);
   display: flex; align-items: center; justify-content: center;
-  font: 800 13px/1 var(--f-mono); color: #fff; flex-shrink: 0;
+  font-size: 24px; flex-shrink: 0; line-height: 1;
   box-shadow: 0 0 0 2px var(--rule);
+  transition: transform .2s;
 }
-.tl-dot.done { background: #64748b; box-shadow: 0 0 0 2px #64748b; }
+.tl-dot:hover { transform: scale(1.15) rotate(10deg); }
+.tl-dot.done { background: var(--rule); box-shadow: 0 0 0 2px #94a3b8; filter: grayscale(.8) opacity(.6); }
 .tl-info { text-align: center; display: flex; flex-direction: column; gap: 4px; padding: 0 8px; }
 .tl-name { font: 700 13px/1.2 var(--f-display); font-stretch: 85%; }
 .tl-date { font: 500 11px/1 var(--f-mono); color: var(--muted); }
@@ -224,7 +226,32 @@ body {
   transition: transform .18s, box-shadow .18s;
 }
 .cc:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,.13); }
-.cc-stripe { height: 7px; }
+.cc-banner {
+  height: 80px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: flex-end; padding: 0 20px;
+}
+.cc-banner::before {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 15% 50%, rgba(255,255,255,.22) 0%, transparent 55%),
+              radial-gradient(ellipse at 90% 10%, rgba(0,0,0,.12) 0%, transparent 50%);
+  pointer-events: none;
+}
+.cc-banner-emoji {
+  font-size: 48px; line-height: 1; position: relative; z-index: 1;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.2));
+  animation: banner-float 3.5s ease-in-out infinite;
+  display: block;
+}
+.cc:hover .cc-banner-emoji { animation: banner-spin .4s ease; }
+@keyframes banner-float {
+  0%,100% { transform: translateY(0) rotate(-4deg); }
+  50%      { transform: translateY(-7px) rotate(4deg); }
+}
+@keyframes banner-spin {
+  0%   { transform: rotate(0) scale(1); }
+  50%  { transform: rotate(20deg) scale(1.3); }
+  100% { transform: rotate(0) scale(1); }
+}
 .cc-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
 .cc-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .cc-code {
@@ -288,6 +315,8 @@ body {
   padding: 14px 16px; display: flex; align-items: center; gap: 12px;
 }
 .uts-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.uts-emoji { font-size: 24px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; line-height: 1; }
+.sb-icon.sb-emoji { opacity: 1 !important; font-size: 15px; }
 .uts-info { flex: 1; min-width: 0; }
 .uts-name { font: 600 13px/1.2 var(--f-display); font-stretch: 85%; color: var(--muted); }
 .uts-date { font: 500 11px/1 var(--f-mono); color: var(--muted); margin-top: 2px; }
@@ -643,6 +672,7 @@ button { -webkit-tap-highlight-color: transparent; }
 const UAS_COURSES = [
   {
     id: "perspektif",
+    emoji: "🍜",
     name: "Perspektif tentang Informasi",
     code: "TIF226101",
     instructor: "Dr. Warsun Najib",
@@ -659,6 +689,7 @@ const UAS_COURSES = [
   },
   {
     id: "mpmp",
+    emoji: "🍕",
     name: "Metode Penyelesaian Masalah dan Pemodelan",
     code: "TIF256104",
     instructor: "Dr. Indriana Hidayah, M.Sc.",
@@ -678,6 +709,7 @@ const UAS_COURSES = [
   },
   {
     id: "statistika",
+    emoji: "🥐",
     name: "Statistika Lanjut",
     code: "TIF226102",
     instructor: "Dr. Syukron Abu Ishaq Alfarozi, Ph.D.",
@@ -696,6 +728,7 @@ const UAS_COURSES = [
   },
   {
     id: "komputer",
+    emoji: "🍔",
     name: "Komputer dan Masyarakat",
     code: "TIF256105",
     instructor: "Dr. Ir. Rudy Hartanto, M.T.",
@@ -714,17 +747,17 @@ const UAS_COURSES = [
 
 const UTS_COURSES = [
   { name: "Metode Penyelesaian Masalah dan Pemodelan", code: "TIF256104", color: "#1f5fbf",
-    examLabel: "14 Okt 2026", ts: 1791957600000 },
+    emoji: "🍕", examLabel: "14 Okt 2026", ts: 1791957600000 },
   { name: "Metodologi, Etika Penelitian dan Proposal Tesis", code: "TIF266101", color: "#7c3aed",
-    examLabel: "15 Okt 2026", ts: 1792033200000 },
+    emoji: "🫔", examLabel: "15 Okt 2026", ts: 1792033200000 },
   { name: "Perspektif tentang Informasi", code: "TIF226101", color: "#0d9488",
-    examLabel: "15 Okt 2026", ts: 1792044000000 },
+    emoji: "🍜", examLabel: "15 Okt 2026", ts: 1792044000000 },
   { name: "Statistika Lanjut", code: "TIF226102", color: "#b45309",
-    examLabel: "16 Okt 2026", ts: 1792130400000 },
+    emoji: "🥐", examLabel: "16 Okt 2026", ts: 1792130400000 },
   { name: "Kolaborasi dan Jejaring", code: "FTK256102", color: "#0891b2",
-    examLabel: "Okt 2026", ts: 1792200000000 },
+    emoji: "🍱", examLabel: "Okt 2026", ts: 1792200000000 },
   { name: "Metodologi, Etika Penelitian dan Proposal Tesis", code: "TIF266101", color: "#7c3aed",
-    examLabel: "Okt 2026", ts: 1792033200000 }
+    emoji: "🫔", examLabel: "Okt 2026", ts: 1792033200000 }
 ];
 
 /* ================================================================
@@ -805,21 +838,21 @@ function renderSidebar() {
   let h = "";
   h += `<span class="sb-section-label">Menu</span>`;
   h += `<button class="sb-link active" onclick="scrollTop()">
-    <svg class="sb-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2l5 5H9v7H7V7H3L8 2z"/></svg>
+    <span class="sb-icon sb-emoji">🏠</span>
     Dashboard
   </button>`;
   h += `<span class="sb-section-label">Semester 1</span>`;
   h += `<button class="sb-link" onclick="scrollToEl('uas-section')">
-    <svg class="sb-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="sb-icon sb-emoji">🔥</span>
     UAS Semester 1 <span class="sb-badge sbb-aktif">Aktif</span>
   </button>`;
   h += `<button class="sb-link" onclick="scrollToEl('uts-section')">
-    <svg class="sb-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M4 7.5A3.5 3.5 0 0 1 7.5 4h1A3.5 3.5 0 0 1 12 7.5v1A3.5 3.5 0 0 1 8.5 12h-1A3.5 3.5 0 0 1 4 8.5v-1z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 8l1.5 1.5L10 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span class="sb-icon sb-emoji">🫡</span>
     UTS Semester 1 <span class="sb-badge sbb-done">Selesai</span>
   </button>`;
   h += `<span class="sb-section-label">Semester 2</span>`;
   h += `<button class="sb-link locked" disabled>
-    <svg class="sb-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="4" y="7" width="8" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    <span class="sb-icon sb-emoji">💤</span>
     UAS Semester 2 <span class="sb-badge sbb-lock">Segera</span>
   </button>`;
   document.getElementById("sb-nav").innerHTML = h;
@@ -907,7 +940,7 @@ function renderTimeline() {
     const words = c.name.split(" ");
     const shortName = words.length <= 3 ? c.name : words.slice(0,3).join(" ") + "…";
     h += `<div class="tl-item">
-      <div class="tl-dot${done ? " done" : ""}" style="${dotStyle}">${c.code.slice(-3)}</div>
+      <div class="tl-dot${done ? " done" : ""}" style="${dotStyle}">${c.emoji || "📚"}</div>
       <div class="tl-info">
         <span class="tl-name">${e(shortName)}</span>
         <span class="tl-date">${e(c.exam.label.replace(/\w+, /,""))}</span>
@@ -938,7 +971,7 @@ function renderUAS() {
     }).join("");
 
     h += `<div class="cc">
-      <div class="cc-stripe" style="background:${c.color}"></div>
+      <div class="cc-banner" style="background:${c.color}"><span class="cc-banner-emoji">${c.emoji || "📚"}</span></div>
       <div class="cc-body">
         <div class="cc-top">
           <span class="cc-code">${e(c.code)}</span>
@@ -972,7 +1005,7 @@ function renderUTS() {
   let h = "";
   courses.forEach(c => {
     h += `<div class="uts-card">
-      <div class="uts-dot" style="background:${c.color}"></div>
+      <div class="uts-emoji">${c.emoji || "📚"}</div>
       <div class="uts-info">
         <div class="uts-name">${e(c.name)}</div>
         <div class="uts-date">${e(c.code)} · UTS ${e(c.examLabel)}</div>
