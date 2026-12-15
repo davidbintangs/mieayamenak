@@ -6,9 +6,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Ruang Belajar">
-<meta name="theme-color" content="#0f6fec">
-<title>Ruang Belajar — MTI UGM Kelas PLN 2026</title>
+<meta name="apple-mobile-web-app-title" content="Makan Mie Ayam">
+<meta name="theme-color" content="#f59e0b">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍜</text></svg>">
+<title>Makan Mie Ayam — MTI UGM Kelas PLN 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -18,8 +19,8 @@
 ═══════════════════════════════════════════ */
 :root {
   /* Sidebar — light mode */
-  --sb-bg: #f1f5f9; --sb-hover: #e2e8f0; --sb-active: #dbeafe;
-  --sb-txt: #1e293b; --sb-txt-muted: #64748b; --sb-accent: #0f6fec;
+  --sb-bg: #f1f5f9; --sb-hover: #e2e8f0; --sb-active: #fef3c7;
+  --sb-txt: #1e293b; --sb-txt-muted: #64748b; --sb-accent: #d97706;
   --sb-border: #cbd5e1;
   --sb-w: 260px;
 
@@ -64,10 +65,9 @@ body {
   border-bottom: 1px solid var(--sb-border);
 }
 .sb-logo-mark {
-  width: 38px; height: 38px; background: linear-gradient(135deg, #38bdf8, #3b82f6);
+  width: 38px; height: 38px; background: linear-gradient(135deg, #f59e0b, #ea580c);
   border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  font: 800 16px/1 var(--f-display); color: #fff; flex-shrink: 0; font-stretch: 85%;
-  letter-spacing: -.01em;
+  font-size: 22px; line-height: 1; flex-shrink: 0;
 }
 .sb-logo-text strong { display: block; font: 700 14px/1.2 var(--f-display); color: var(--sb-txt); font-stretch: 85%; }
 .sb-logo-text small { font: 500 11px/1.4 var(--f-mono); color: var(--sb-txt-muted); letter-spacing: .03em; }
@@ -358,9 +358,9 @@ body {
 .topbar-brand { display: flex; align-items: center; gap: 10px; }
 .topbar-brand .tb-mark {
   width: 32px; height: 32px; border-radius: 8px;
-  background: linear-gradient(135deg, #38bdf8, #3b82f6);
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
   display: flex; align-items: center; justify-content: center;
-  font: 800 12px/1 var(--f-display); color: #fff; flex-shrink: 0; font-stretch: 85%;
+  font-size: 18px; line-height: 1; flex-shrink: 0;
 }
 .tb-name { display: block; font: 700 14px/1.1 var(--f-display); color: var(--sb-txt); font-stretch: 85%; }
 .tb-sub  { display: block; font: 500 10px/1 var(--f-mono); color: var(--sb-txt-muted); margin-top: 2px; letter-spacing: .03em; }
@@ -531,9 +531,9 @@ button { -webkit-tap-highlight-color: transparent; }
 <!-- ═══ SIDEBAR ═══ -->
 <aside id="sidebar">
   <div class="sb-logo">
-    <div class="sb-logo-mark">RB</div>
+    <div class="sb-logo-mark">🍜</div>
     <div class="sb-logo-text">
-      <strong>Ruang Belajar</strong>
+      <strong>Makan Mie Ayam</strong>
       <small>MTI UGM · PLN · 2026</small>
     </div>
   </div>
@@ -548,9 +548,9 @@ button { -webkit-tap-highlight-color: transparent; }
   <!-- Mobile top bar — hidden on desktop, sticky on mobile -->
   <header id="topbar">
     <div class="topbar-brand">
-      <div class="tb-mark">RB</div>
+      <div class="tb-mark">🍜</div>
       <div>
-        <span class="tb-name">Ruang Belajar</span>
+        <span class="tb-name">Makan Mie Ayam</span>
         <span class="tb-sub">MTI UGM · PLN · 2026</span>
       </div>
     </div>
@@ -596,7 +596,7 @@ button { -webkit-tap-highlight-color: transparent; }
       <div class="uts-section-wrap">
         <div class="section-label uts-label">✓ UTS Semester 1 — Selesai</div>
         <div class="uts-grid" id="uts-grid"></div>
-        <button class="btn-secondary" onclick="openViewer('out_index.htm','Ruang Belajar UTS — Semua Mata Kuliah', '')">
+        <button class="btn-secondary" onclick="openViewer('out_index.htm','Makan Mie Ayam UTS — Semua Mata Kuliah', '')">
           Buka Aplikasi UTS (4 Matkul) →
         </button>
       </div>
@@ -744,11 +744,13 @@ const GREETINGS = [
   "Panik itu fitur, bukan bug. 🐛",
   "Ujian open book tapi tetep deg-degan. Klasik. 📖",
   "Kopi dulu baru materi. Ini bukan negosiasi. ☕",
-  "Rebahan dulu 5 menit... ya udah. 🛌",
   "Deadline itu temen. Temen yang nyebelin. ⏰",
   "Yang penting hadir. Ngerti-nya? Urusan nanti. 🫡",
   "Minimal lulus, maksimal bisa tidur nyenyak. ✅",
   "Skripsi S1 aja susah, ini S2. Tapi oke, gas. 💀",
+  "Tenang, ini cuma dunia. Jangan dipikirin berat-berat. 🌍",
+  "Ujian Statistika: tulis 'diketahui', salin soalnya, dapet B kok. 📝",
+  "Awas ujian tulis tangan — tangan kram duluan karena udah lama nggak nulis. ✍️",
 ];
 const MASCOTS = ["🍜","📚","🧠","☕","⚡","🚀","🎯","💡"];
 
