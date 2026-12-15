@@ -308,16 +308,19 @@ body {
 #viewer[hidden] { display: none !important; }
 #vbar {
   display: flex; align-items: center; gap: 10px; padding: 0 16px;
-  background: #1e293b; flex-shrink: 0; height: 52px;
+  padding-top: env(safe-area-inset-top);
+  background: #1e293b; flex-shrink: 0;
+  min-height: 52px; height: calc(52px + env(safe-area-inset-top));
   border-bottom: 1px solid rgba(255,255,255,.08);
 }
 #vback {
-  display: flex; align-items: center; gap: 6px; padding: 7px 14px;
+  display: flex; align-items: center; gap: 6px; padding: 9px 14px;
   background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15);
-  color: #fff; font: 700 12px/1 var(--f-body); border-radius: 7px; cursor: pointer;
-  transition: background .12s; white-space: nowrap;
+  color: #fff; font: 700 13px/1 var(--f-body); border-radius: 8px; cursor: pointer;
+  transition: background .12s; white-space: nowrap; min-height: 40px;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-#vback:hover { background: rgba(255,255,255,.2); }
+#vback:hover, #vback:active { background: rgba(255,255,255,.2); }
 .vbar-title-wrap { flex: 1; min-width: 0; }
 #vtitle { font: 700 14px/1.2 var(--f-display); font-stretch: 85%; color: #fff; display: block;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -986,10 +989,48 @@ function openViewer(file, title, examMeta) {
   _vFile = file;
   document.getElementById("vtitle").textContent = title;
   document.getElementById("vexam").textContent = examMeta || "";
-  document.getElementById("vframe").src = file;
+  const frame = document.getElementById("vframe");
+  frame.src = file;
   document.getElementById("viewer").hidden = false;
-  // mark active sidebar link
   document.querySelectorAll(".sb-link").forEach(l => l.classList.remove("active"));
+
+  // Inject native-mobile CSS into study pages when on mobile
+  frame.onload = function() {
+    if (window.innerWidth > 860) return;
+    try {
+      const doc = frame.contentDocument || frame.contentWindow?.document;
+      if (!doc || !doc.head || doc.getElementById("rb-mobile")) return;
+      const s = doc.createElement("style");
+      s.id = "rb-mobile";
+      s.textContent = `
+        /* Bigger tap targets on section nav pills */
+        nav.top a {
+          padding: 10px 16px !important; min-height: 44px;
+          display: inline-flex !important; align-items: center !important;
+          font-size: 15px !important;
+        }
+        /* Touch feedback on all interactive elements */
+        button, a, summary, label {
+          -webkit-tap-highlight-color: transparent !important;
+          touch-action: manipulation;
+        }
+        button:active {
+          opacity: .75 !important; transform: scale(.97) !important;
+          transition: opacity .08s, transform .08s !important;
+        }
+        /* Minimum 44px touch targets */
+        button { min-height: 44px !important; }
+        .quiz button { min-height: 44px !important; padding: 10px 14px !important; }
+        details > summary { min-height: 44px; display: flex; align-items: center; }
+        .pl-dots button { width: 40px !important; height: 40px !important; }
+        /* Ensure nothing overflows horizontally */
+        img, table, pre { max-width: 100% !important; }
+        /* Comfortable content padding on mobile */
+        .wrap { padding-left: max(16px, env(safe-area-inset-left)) !important; padding-right: max(16px, env(safe-area-inset-right)) !important; }
+      `;
+      doc.head.appendChild(s);
+    } catch(e) {}
+  };
 }
 function closeViewer() {
   document.getElementById("viewer").hidden = true;
